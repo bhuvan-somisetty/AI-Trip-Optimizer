@@ -32,7 +32,8 @@ type Located = { state: "idle" } | { state: "asking" } | { state: "denied"; mess
  */
 export default function DestinationPage() {
   const { code: raw } = useParams<{ code: string }>();
-  const code = (raw ?? "").toUpperCase();
+  // Airport codes are upper case ("GOI"); Indian towns keep their lower-case code ("kadapa").
+  const code = /^[a-z]{3}$/i.test(raw ?? "") ? (raw ?? "").toUpperCase() : decodeURIComponent(raw ?? "");
   const token = useStore().session?.token;
   const [attempt, setAttempt] = useState(0);
   const key = `${code}:${attempt}`;
