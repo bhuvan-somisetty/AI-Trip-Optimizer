@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, Search, Settings, LogOut, Menu, Plus, Plane, User, FileText, CornerDownLeft, Luggage } from "lucide-react";
+import { Bell, Search, Settings, LogOut, Menu, Plus, Plane, User, FileText, CornerDownLeft, Luggage, MapPin } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -24,7 +24,7 @@ import * as api from "@/lib/api";
 import { formatInr, initials, timeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-type Result = { id: string; href: string; title: string; sub: string; kind: "Trip" | "Traveler" | "Document" | "Package" };
+type Result = { id: string; href: string; title: string; sub: string; kind: "Trip" | "Traveler" | "Document" | "Package" | "Place" };
 
 // Packages for the search box, loaded once per sign-in the first time someone types.
 let packageCache: { token: string; list: Promise<api.TravelPackage[]> } | null = null;
@@ -43,6 +43,23 @@ export function Topbar() {
   const [focused, setFocused] = useState(false);
   const [active, setActive] = useState(0);
   const [packages, setPackages] = useState<api.TravelPackage[]>([]);
+  // Cities and towns matching the text (GET /locations), so any place opens its destination page.
+  const [places, setPlaces] = useState<{ q: string; list: api.LocationResponse[] }>({ q: "", list: [] });
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 3) return;
+    let live = true;
+    const timer = setTimeout(() => {
+      api.searchLocations(q, "all", 3).then(
+        (r) => live && setPlaces({ q, list: r.locations }),
+        () => undefined
+      );
+    }, 250);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [query]);
   const searchToken = s.session?.mode === "api" ? s.session.token : undefined;
   useEffect(() => {
     if (!searchToken || !query.trim()) return;
@@ -89,8 +106,17 @@ export function Topbar() {
     const more = searchToken
       ? [{ id: "all-packages", href: `/packages?q=${encodeURIComponent(query.trim())}`, title: `Search packages for “${query.trim()}”`, sub: "Tours, treks and weekend trips", kind: "Package" as const }]
       : [];
-    return [...trips, ...travelers, ...pkgs, ...more];
-  }, [query, s.trips, s.travelers, packages, searchToken]);
+    const towns = places.q === query.trim()
+      ? places.list.map((l) => ({
+          id: l.code,
+          href: `/destinations/${l.code}`,
+          title: l.city,
+          sub: `${[l.state, l.country_name].filter(Boolean).join(", ")} · places to see, food and a map`,
+          kind: "Place" as const,
+        }))
+      : [];
+    return [...trips, ...travelers, ...pkgs, ...towns, ...more];
+  }, [query, s.trips, s.travelers, packages, searchToken, places]);
 
   // Notifications come from the audit trail, which the server shows to admins only.
   const auditVisible = s.session?.mode !== "api" || s.session?.role === "admin";
@@ -121,7 +147,7 @@ export function Topbar() {
     router.push(href);
   }
 
-  const kindIcon = { Trip: Plane, Traveler: User, Document: FileText, Package: Luggage };
+  const kindIcon = { Trip: Plane, Traveler: User, Document: FileText, Package: Luggage, Place: MapPin };
 
   return (
     <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 border-b border-border/60 bg-background/70 px-4 backdrop-blur-xl backdrop-saturate-150 md:px-6">
@@ -158,7 +184,7 @@ export function Topbar() {
               inputRef.current?.blur();
             }
           }}
-          placeholder="Search trips, travelers, packages…"
+          placeholder="Search trips, travelers, packages, places…"
           className="h-9 pr-14 pl-9"
           aria-label="Search"
         />
