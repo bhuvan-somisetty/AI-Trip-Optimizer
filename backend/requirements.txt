@@ -1,4 +1,5 @@
-fastapi
+# 0.165 breaks every request (its telemetry calls opentelemetry get_logger with the wrong arguments); 0.141.1 is tested.
+fastapi==0.141.1
 uvicorn[standard]
 sqlmodel
 psycopg2-binary

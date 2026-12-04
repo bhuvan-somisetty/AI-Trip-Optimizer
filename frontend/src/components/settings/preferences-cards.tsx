@@ -122,9 +122,9 @@ export function PreferencesCards({ token }: { token: string }) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <SlidersHorizontal className="size-4" />
-            Trip preferences
+            Default trip preferences
           </CardTitle>
-          <CardDescription>Saved once, used every time: new trips in the planner start from these, and packages are picked to match. Leave a field empty to choose each time.</CardDescription>
+          <CardDescription>Each traveller can have their own saved preferences: plan a trip for them and press &quot;Save these as their preferences&quot; on the Review step. A traveller without their own starts from these defaults, and packages are picked to match them. Leave a field empty to choose each time.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-2">

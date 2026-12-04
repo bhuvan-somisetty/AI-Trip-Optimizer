@@ -116,3 +116,14 @@ def test_delete_traveler_without_trips_still_works(client, auth_headers, travele
     other_traveler = client.post("/traveler", json={"name": "Priya"}, headers=auth_headers).json()["id"]
     response = client.delete(f"/traveler/{other_traveler}", headers=auth_headers)
     assert response.status_code == 204
+
+
+def test_traveler_keeps_their_saved_trip_preferences(client, auth_headers):
+    saved = {"budget_max": 15000, "trip_days": 4, "modes": ["train"], "home_city": "blr", "food": "veg"}
+    made = client.post("/traveler", json={"name": "Asha", "preferences": {"seat": "Aisle", "saved": saved}}, headers=auth_headers)
+    assert made.status_code == 201, made.text
+    stored = made.json()["preferences"]["saved"]
+    assert stored["home_city"] == "BLR" and stored["modes"] == ["train"] and stored["auto_apply"] is True
+    assert made.json()["preferences"]["seat"] == "Aisle"
+    bad = client.put(f"/traveler/{made.json()['id']}", json={"name": "Asha", "preferences": {"saved": {"modes": ["boat"]}}}, headers=auth_headers)
+    assert bad.status_code == 422

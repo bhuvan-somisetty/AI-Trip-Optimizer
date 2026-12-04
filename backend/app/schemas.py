@@ -91,6 +91,15 @@ class TravelerCreate(BaseModel):
     name: str
     preferences: dict = {}
 
+    @field_validator("preferences")
+    @classmethod
+    def saved_trip_preferences(cls, value: dict) -> dict:
+        # preferences["saved"]: this traveller's trip defaults, saved from the planner and used to fill in
+        # their next trip. Same rules as GET/PUT /preferences.
+        if value.get("saved") is not None:
+            value = {**value, "saved": TripPreferences.model_validate(value["saved"]).model_dump()}
+        return value
+
 
 class TravelerResponse(BaseModel):
     id: uuid.UUID

@@ -47,6 +47,7 @@ export function toTraveler(r: TravelerResponse): Traveler {
       notes: str(p.notes) || undefined,
       tags: strList(p.tags),
       preferredAirlines: strList(p.preferredAirlines),
+      saved: p.saved && typeof p.saved === "object" && !Array.isArray(p.saved) ? (p.saved as Traveler["preferences"]["saved"]) : undefined,
     },
     // Travelers created outside the app (e.g. Swagger) have no stored timestamp.
     createdAt: str(p.createdAt, new Date(0).toISOString()),
