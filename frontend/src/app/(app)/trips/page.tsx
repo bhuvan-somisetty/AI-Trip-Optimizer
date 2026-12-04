@@ -207,25 +207,6 @@ export default function TripsPage() {
         </div>
       </div>
 
-      <div role="group" aria-label="Show trips by status" className="scrollbar-thin -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-        {tabs.map((t) => (
-          <button
-            key={t.value}
-            type="button"
-            aria-pressed={tab === t.value}
-            onClick={() => setTab(t.value)}
-            className={cn(
-              "flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors",
-              tab === t.value ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground hover:border-foreground/30 hover:text-foreground"
-            )}
-          >
-            <span className={cn("size-2 rounded-full", tab === t.value ? "bg-primary-foreground" : t.dot)} />
-            {t.label}
-            <span className={cn("rounded-full px-1.5 text-xs tabular-nums", tab === t.value ? "bg-primary-foreground/20" : "bg-foreground/5")}>{s.trips.filter(t.match).length}</span>
-          </button>
-        ))}
-      </div>
-
       {showFilters && (
         <Card className="py-4">
           <CardContent className="grid gap-4 px-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
@@ -310,6 +291,25 @@ export default function TripsPage() {
           </CardContent>
         </Card>
       )}
+
+      <div role="group" aria-label="Show trips by status" className="scrollbar-thin -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+        {tabs.map((t) => (
+          <button
+            key={t.value}
+            type="button"
+            aria-pressed={tab === t.value}
+            onClick={() => setTab(t.value)}
+            className={cn(
+              "flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors",
+              tab === t.value ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground hover:border-foreground/30 hover:text-foreground"
+            )}
+          >
+            <span className={cn("size-2 rounded-full", tab === t.value ? "bg-primary-foreground" : t.dot)} />
+            {t.label}
+            <span className={cn("rounded-full px-1.5 text-xs tabular-nums", tab === t.value ? "bg-primary-foreground/20" : "bg-foreground/5")}>{s.trips.filter(t.match).length}</span>
+          </button>
+        ))}
+      </div>
 
       <p className="text-sm text-muted-foreground">
         Showing <span className="font-medium text-foreground">{filtered.length}</span> of {s.trips.length} trips
