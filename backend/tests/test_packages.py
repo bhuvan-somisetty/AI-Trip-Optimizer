@@ -213,3 +213,15 @@ def test_admin_can_add_a_real_operator_listing(client, admin_headers, other_head
     package = add(client, admin_headers, REAL[0])
     seen = client.get(f"/packages/{package['id']}", headers=other_headers).json()
     assert seen["source_checked"] == "2026-12-04" and seen["agency_phone"] and seen["source_url"]
+
+
+def test_customer_is_told_when_their_booking_moves_on(client, admin_headers, other_headers):
+    package = add(client, admin_headers, TREK)
+    body = {"name": "Ravi", "phone": "9876543210", "email": "ravi@example.com", "travellers": 2}
+    enquiry = client.post(f"/packages/{package['id']}/enquiries", json=body, headers=other_headers).json()
+    client.put("/preferences", json={"notify": {"festivals": False, "trip_reminders": False}}, headers=other_headers)
+    for status in ("CONTACTED", "CONFIRMED", "CONFIRMED"):
+        assert client.patch(f"/package-enquiries/{enquiry['id']}", json={"status": status}, headers=admin_headers).status_code == 200
+    titles = [a["title"] for a in client.get("/notifications", headers=other_headers).json()["items"]]
+    assert titles == ["Booking confirmed: Netravati Peak weekend trek",
+                      "Booking update: the operator is contacting you about Netravati Peak weekend trek"]

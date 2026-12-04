@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Loader2, Mail, MessageCircle, Minus, Phone, Plus, Send, Users } from "lucide-react";
+import { Bookmark, BookmarkCheck, Check, Loader2, Mail, MessageCircle, Minus, Phone, Plus, Send, Users } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/fields";
-import { SaveButton } from "@/components/app/save-button";
+import { findSaved, save, unsave, useSaved } from "@/lib/saved";
 import { durationLabel, groupDiscount, savedPackage } from "@/components/packages/package-card";
 import * as api from "@/lib/api";
 import type { TravelPackage } from "@/lib/api";
@@ -32,11 +32,37 @@ const digits = (phone: string) => phone.replace(/[^\d+]/g, "");
  * Pick where to start, keep or drop the included features, add extras, set how many are going, and
  * see the price change; then call or WhatsApp the operator, or send a booking request.
  */
-export function BookingPanel({ p, token, name, email }: { p: TravelPackage; token: string; name: string; email: string }) {
-  const [start, setStart] = useState<string | null>(p.starting_points[0]?.label ?? null);
-  const [removed, setRemoved] = useState<string[]>([]);
-  const [added, setAdded] = useState<string[]>([]);
-  const [people, setPeople] = useState(1);
+export type PackageChoice = { start: string | null; removed: string[]; added: string[]; people: number };
+
+/** Waits for the saved list, so a package saved with choices opens with them. */
+export function BookingPanel(props: { p: TravelPackage; token: string; name: string; email: string }) {
+  const { items, loaded } = useSaved(props.token);
+  if (!loaded) {
+    return (
+      <Card>
+        <CardContent className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="size-4 animate-spin" />
+          Loading…
+        </CardContent>
+      </Card>
+    );
+  }
+  const saved = findSaved(items, "package", props.p.id);
+  const choice = saved?.data.choice as PackageChoice | undefined;
+  return <Panel key={saved?.id ?? "new"} {...props} savedId={saved?.id} initial={choice} />;
+}
+
+function Panel({ p, token, name, email, savedId, initial }: { p: TravelPackage; token: string; name: string; email: string; savedId?: string; initial?: PackageChoice }) {
+  const valid = (list: string[] | undefined, ok: (n: string) => boolean) => (list ?? []).filter(ok);
+  const [start, setStart] = useState<string | null>(
+    initial?.start && p.starting_points.some((s) => s.label === initial.start) ? initial.start : (p.starting_points[0]?.label ?? null)
+  );
+  const [removed, setRemoved] = useState<string[]>(valid(initial?.removed, (n) => p.features.some((f) => f.name === n && f.included)));
+  const [added, setAdded] = useState<string[]>(valid(initial?.added, (n) => p.features.some((f) => f.name === n && !f.included)));
+  const [people, setPeople] = useState(initial?.people && initial.people > 0 ? initial.people : 1);
+  const [saving, setSaving] = useState(false);
+  const choiceNow: PackageChoice = { start, removed, added, people };
+  const changedSinceSave = !!savedId && JSON.stringify(choiceNow) !== JSON.stringify({ start: initial?.start ?? start, removed: initial?.removed ?? [], added: initial?.added ?? [], people: initial?.people ?? 1 });
   const [booking, setBooking] = useState(false);
   const price = priceFor(p, start, removed, added, people);
   const nextDeal = p.group_discounts.find((g) => g.min_people > people);
@@ -153,7 +179,38 @@ export function BookingPanel({ p, token, name, email }: { p: TravelPackage; toke
               <Send />
               Request booking
             </Button>
-            <SaveButton item={savedPackage(p)} className="h-9" />
+            <Button
+              type="button"
+              variant={savedId && !changedSinceSave ? "secondary" : "outline"}
+              size="lg"
+              disabled={saving}
+              aria-pressed={!!savedId && !changedSinceSave}
+              onClick={async () => {
+                setSaving(true);
+                try {
+                  if (savedId && !changedSinceSave) {
+                    await unsave(token, savedId);
+                    toast("Removed from saved");
+                  } else {
+                    const base = savedPackage(p);
+                    const plan = [start, ...removed.map((r) => `without ${r}`), ...added.map((a) => `+ ${a}`)].filter(Boolean).join(" · ");
+                    await save(token, {
+                      ...base,
+                      subtitle: `Your plan: ${plan ? `${plan} · ` : ""}${people} traveller${people > 1 ? "s" : ""} · ${formatInr(price.total)}`,
+                      data: { ...base.data, choice: choiceNow, total: price.total },
+                    });
+                    toast(savedId ? "Saved plan updated" : "Saved with your choices", { description: "Open it from My Saved and your choices come back." });
+                  }
+                } catch (err) {
+                  toast("Couldn't save", { description: (err as Error).message, variant: "error" });
+                } finally {
+                  setSaving(false);
+                }
+              }}
+            >
+              {saving ? <Loader2 className="animate-spin" /> : savedId && !changedSinceSave ? <BookmarkCheck className="fill-current" /> : <Bookmark />}
+              {savedId ? (changedSinceSave ? "Update saved" : "Saved") : "Save"}
+            </Button>
           </div>
         </CardContent>
       </Card>
