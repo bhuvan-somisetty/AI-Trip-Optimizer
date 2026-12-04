@@ -255,6 +255,19 @@ class TravelPackage(SQLModel, table=True):
     agency_name: str = Field(max_length=120)
     agency_contact: str | None = Field(default=None, max_length=200)
     agency_url: str | None = Field(default=None, max_length=500)
+    agency_phone: str | None = Field(default=None, max_length=20)  # mobile, shown as call and WhatsApp buttons
+    agency_email: str | None = Field(default=None, max_length=200)
+    # Ways to take the package: join at the start city, or all-inclusive from your own city.
+    # [{label, from_city, price, includes, pickup, drop}]; `price` above is the lowest of them.
+    starting_points: list = Field(default_factory=list, sa_column=Column(JSON, nullable=False))
+    # Cheaper per person for bigger groups: [{min_people, percent}].
+    group_discounts: list = Field(default_factory=list, sa_column=Column(JSON, nullable=False))
+    # What the traveller can change: [{name, detail, price, included, removable}]. An included,
+    # removable feature takes `price` off when removed; one not included is an add-on for `price`.
+    features: list = Field(default_factory=list, sa_column=Column(JSON, nullable=False))
+    # Where a real operator's listing was read, and when; None for sample and admin-written packages.
+    source_url: str | None = Field(default=None, max_length=500)
+    source_checked: date | None = None
     status: PackageStatus = Field(
         default=PackageStatus.DRAFT,
         sa_column=Column(SAEnum(PackageStatus, native_enum=False, length=16), nullable=False, index=True),
@@ -278,6 +291,11 @@ class PackageEnquiry(SQLModel, table=True):
     email: str = Field(max_length=200)
     travel_date: date | None = None
     travellers: int = 1
+    starting_point: str | None = Field(default=None, max_length=80)  # the option they picked, by label
+    # Feature names the traveller removed and added, and the price the server worked out for them.
+    removed: list = Field(default_factory=list, sa_column=Column(JSON, nullable=False, server_default="[]"))
+    added: list = Field(default_factory=list, sa_column=Column(JSON, nullable=False, server_default="[]"))
+    estimated_total: Decimal | None = Field(default=None, sa_column=Column(Numeric(12, 2)))
     message: str | None = Field(default=None, max_length=1000)
     status: str = Field(default="NEW", max_length=16)  # NEW, CONTACTED, CLOSED
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

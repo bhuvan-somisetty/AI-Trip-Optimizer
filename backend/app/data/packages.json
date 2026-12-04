@@ -5,7 +5,10 @@
     "region": "Uttarakhand",
     "place_code": "kedarnath",
     "category": "pilgrimage",
-    "travel_types": ["family", "group"],
+    "travel_types": [
+      "family",
+      "group"
+    ],
     "price": 22000,
     "duration_days": 10,
     "nights": 9,
@@ -13,28 +16,166 @@
     "best_season": "May to June, September to October",
     "photo_title": "Kedarnath Temple",
     "summary": "All four Himalayan shrines in one road trip from Haridwar, with stays near each temple and a driver who knows the hill roads.",
-    "highlights": ["Kedarnath trek or pony ride", "Ganga aarti at Haridwar", "Hot springs at Yamunotri and Badrinath", "Mana, the last village before Tibet"],
+    "highlights": [
+      "Kedarnath trek or pony ride",
+      "Ganga aarti at Haridwar",
+      "Hot springs at Yamunotri and Badrinath",
+      "Mana, the last village before Tibet"
+    ],
     "itinerary": [
-      {"day": 1, "title": "Haridwar to Barkot", "detail": "Drive through Mussoorie to Barkot, about 7 hours."},
-      {"day": 2, "title": "Yamunotri darshan", "detail": "Drive to Janki Chatti, 6 km trek to Yamunotri, back to Barkot."},
-      {"day": 3, "title": "Barkot to Uttarkashi", "detail": "Drive along the Yamuna and Bhagirathi valleys. Kashi Vishwanath temple in the evening."},
-      {"day": 4, "title": "Gangotri darshan", "detail": "Day trip to Gangotri temple, back to Uttarkashi."},
-      {"day": 5, "title": "Uttarkashi to Guptkashi", "detail": "Long drive via Tehri; night at Guptkashi or Sitapur."},
-      {"day": 6, "title": "Kedarnath", "detail": "From Gaurikund, 16 km trek (or pony, palki or helicopter at extra cost). Night near the temple."},
-      {"day": 7, "title": "Kedarnath to Guptkashi", "detail": "Morning darshan, trek down, drive back."},
-      {"day": 8, "title": "Guptkashi to Badrinath", "detail": "Drive via Chopta and Joshimath."},
-      {"day": 9, "title": "Badrinath and Mana", "detail": "Darshan, Tapt Kund, Mana village; drive to Rudraprayag."},
-      {"day": 10, "title": "Back to Haridwar", "detail": "Drive via Devprayag, the meeting point of the Bhagirathi and Alaknanda."}
+      {
+        "day": 1,
+        "title": "Haridwar to Barkot",
+        "detail": "Drive through Mussoorie to Barkot, about 7 hours."
+      },
+      {
+        "day": 2,
+        "title": "Yamunotri darshan",
+        "detail": "Drive to Janki Chatti, 6 km trek to Yamunotri, back to Barkot."
+      },
+      {
+        "day": 3,
+        "title": "Barkot to Uttarkashi",
+        "detail": "Drive along the Yamuna and Bhagirathi valleys. Kashi Vishwanath temple in the evening."
+      },
+      {
+        "day": 4,
+        "title": "Gangotri darshan",
+        "detail": "Day trip to Gangotri temple, back to Uttarkashi."
+      },
+      {
+        "day": 5,
+        "title": "Uttarkashi to Guptkashi",
+        "detail": "Long drive via Tehri; night at Guptkashi or Sitapur."
+      },
+      {
+        "day": 6,
+        "title": "Kedarnath",
+        "detail": "From Gaurikund, 16 km trek (or pony, palki or helicopter at extra cost). Night near the temple."
+      },
+      {
+        "day": 7,
+        "title": "Kedarnath to Guptkashi",
+        "detail": "Morning darshan, trek down, drive back."
+      },
+      {
+        "day": 8,
+        "title": "Guptkashi to Badrinath",
+        "detail": "Drive via Chopta and Joshimath."
+      },
+      {
+        "day": 9,
+        "title": "Badrinath and Mana",
+        "detail": "Darshan, Tapt Kund, Mana village; drive to Rudraprayag."
+      },
+      {
+        "day": 10,
+        "title": "Back to Haridwar",
+        "detail": "Drive via Devprayag, the meeting point of the Bhagirathi and Alaknanda."
+      }
     ],
     "inclusions": {
-      "stay": ["9 nights in guest houses and standard hotels, twin sharing"],
-      "transport": ["Shared Tempo Traveller or car from Haridwar and back"],
-      "meals": ["Breakfast and dinner"],
-      "activities": ["Yatra registration help"]
+      "stay": [
+        "9 nights in guest houses and standard hotels, twin sharing"
+      ],
+      "transport": [
+        "Shared Tempo Traveller or car from Haridwar and back"
+      ],
+      "meals": [
+        "Breakfast and dinner"
+      ],
+      "activities": [
+        "Yatra registration help"
+      ]
     },
-    "exclusions": ["Trains or flights to Haridwar", "Pony, palki or helicopter at Kedarnath and Yamunotri", "Temple puja fees", "Lunch"],
+    "exclusions": [
+      "Trains or flights to Haridwar",
+      "Pony, palki or helicopter at Kedarnath and Yamunotri",
+      "Temple puja fees",
+      "Lunch"
+    ],
     "extra_costs": "Pony at Kedarnath about Rs 3,000 to 5,000 each way; helicopter booked only on the official IRCTC heli site.",
-    "agency_name": "Sample listing (typical price)"
+    "agency_name": "Sample listing (typical price)",
+    "starting_points": [
+      {
+        "label": "Join at Haridwar",
+        "from_city": "Haridwar",
+        "price": 22000,
+        "includes": "Reach Haridwar on your own",
+        "pickup": "Haridwar railway station or bus stand, 7:00 am on day 1",
+        "drop": "Haridwar railway station by 7:00 pm on the last day"
+      },
+      {
+        "label": "From Delhi",
+        "from_city": "Delhi",
+        "price": 24500,
+        "includes": "AC Volvo bus Delhi to Haridwar and back",
+        "pickup": "Kashmere Gate ISBT, Delhi, 10:00 pm the night before day 1",
+        "drop": "Kashmere Gate ISBT, Delhi, early morning after the last day"
+      },
+      {
+        "label": "All inclusive from Bengaluru",
+        "from_city": "Bengaluru",
+        "price": 34500,
+        "includes": "Return flights Bengaluru to Dehradun, airport transfers",
+        "pickup": "Dehradun (Jolly Grant) airport, morning of day 1",
+        "drop": "Dehradun airport on the last day, for an evening flight"
+      }
+    ],
+    "group_discounts": [
+      {
+        "min_people": 4,
+        "percent": 5
+      },
+      {
+        "min_people": 6,
+        "percent": 10
+      }
+    ],
+    "features": [
+      {
+        "name": "Hotel stays, twin sharing",
+        "detail": "9 nights near each temple",
+        "price": 0,
+        "included": true,
+        "removable": false
+      },
+      {
+        "name": "Car with driver for the whole yatra",
+        "detail": "",
+        "price": 0,
+        "included": true,
+        "removable": false
+      },
+      {
+        "name": "Breakfast and dinner",
+        "detail": "Rs 300 a day off if you'd rather eat on your own",
+        "price": 2700,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Pony at Kedarnath, both ways",
+        "detail": "Booked through the operator",
+        "price": 7000,
+        "included": false,
+        "removable": true
+      },
+      {
+        "name": "Palki at Yamunotri",
+        "detail": "",
+        "price": 6500,
+        "included": false,
+        "removable": true
+      },
+      {
+        "name": "Helicopter help desk (Phata to Kedarnath)",
+        "detail": "Help booking on IRCTC's heli site; fare paid there",
+        "price": 0,
+        "included": false,
+        "removable": true
+      }
+    ]
   },
   {
     "title": "Do Dham: Kedarnath and Badrinath",
@@ -42,7 +183,11 @@
     "region": "Uttarakhand",
     "place_code": "badrinath",
     "category": "pilgrimage",
-    "travel_types": ["family", "couple", "group"],
+    "travel_types": [
+      "family",
+      "couple",
+      "group"
+    ],
     "price": 15500,
     "duration_days": 6,
     "nights": 5,
@@ -50,23 +195,119 @@
     "best_season": "May to June, September to October",
     "photo_title": "Badrinath Temple",
     "summary": "The two most visited shrines of the Char Dham in under a week, for travellers who can't take ten days off.",
-    "highlights": ["Kedarnath temple at 3,583 m", "Badrinath and Mana village", "Rudraprayag and Devprayag confluences"],
+    "highlights": [
+      "Kedarnath temple at 3,583 m",
+      "Badrinath and Mana village",
+      "Rudraprayag and Devprayag confluences"
+    ],
     "itinerary": [
-      {"day": 1, "title": "Haridwar to Guptkashi", "detail": "Drive along the Alaknanda and Mandakini rivers."},
-      {"day": 2, "title": "Trek to Kedarnath", "detail": "16 km from Gaurikund; evening aarti at the temple."},
-      {"day": 3, "title": "Back to Guptkashi", "detail": "Morning darshan, then trek down."},
-      {"day": 4, "title": "Guptkashi to Badrinath", "detail": "Drive via Joshimath."},
-      {"day": 5, "title": "Badrinath to Rudraprayag", "detail": "Darshan and Mana village, then drive down."},
-      {"day": 6, "title": "Back to Haridwar", "detail": "Drop at Haridwar railway station by evening."}
+      {
+        "day": 1,
+        "title": "Haridwar to Guptkashi",
+        "detail": "Drive along the Alaknanda and Mandakini rivers."
+      },
+      {
+        "day": 2,
+        "title": "Trek to Kedarnath",
+        "detail": "16 km from Gaurikund; evening aarti at the temple."
+      },
+      {
+        "day": 3,
+        "title": "Back to Guptkashi",
+        "detail": "Morning darshan, then trek down."
+      },
+      {
+        "day": 4,
+        "title": "Guptkashi to Badrinath",
+        "detail": "Drive via Joshimath."
+      },
+      {
+        "day": 5,
+        "title": "Badrinath to Rudraprayag",
+        "detail": "Darshan and Mana village, then drive down."
+      },
+      {
+        "day": 6,
+        "title": "Back to Haridwar",
+        "detail": "Drop at Haridwar railway station by evening."
+      }
     ],
     "inclusions": {
-      "stay": ["5 nights, twin sharing"],
-      "transport": ["Car from Haridwar and back"],
-      "meals": ["Breakfast and dinner"],
+      "stay": [
+        "5 nights, twin sharing"
+      ],
+      "transport": [
+        "Car from Haridwar and back"
+      ],
+      "meals": [
+        "Breakfast and dinner"
+      ],
       "activities": []
     },
-    "exclusions": ["Travel to Haridwar", "Pony or helicopter at Kedarnath", "Lunch and puja fees"],
-    "agency_name": "Sample listing (typical price)"
+    "exclusions": [
+      "Travel to Haridwar",
+      "Pony or helicopter at Kedarnath",
+      "Lunch and puja fees"
+    ],
+    "agency_name": "Sample listing (typical price)",
+    "starting_points": [
+      {
+        "label": "Join at Haridwar",
+        "from_city": "Haridwar",
+        "price": 15500,
+        "includes": "Reach Haridwar on your own",
+        "pickup": "Haridwar railway station, 7:00 am on day 1",
+        "drop": "Haridwar railway station by evening on the last day"
+      },
+      {
+        "label": "From Delhi",
+        "from_city": "Delhi",
+        "price": 17900,
+        "includes": "AC Volvo bus Delhi to Haridwar and back",
+        "pickup": "Kashmere Gate ISBT, Delhi, the night before day 1",
+        "drop": "Kashmere Gate ISBT, Delhi, after the last day"
+      }
+    ],
+    "group_discounts": [
+      {
+        "min_people": 4,
+        "percent": 5
+      },
+      {
+        "min_people": 6,
+        "percent": 10
+      }
+    ],
+    "features": [
+      {
+        "name": "Hotel stays, twin sharing",
+        "detail": "",
+        "price": 0,
+        "included": true,
+        "removable": false
+      },
+      {
+        "name": "Car from Haridwar and back",
+        "detail": "",
+        "price": 0,
+        "included": true,
+        "removable": false
+      },
+      {
+        "name": "Breakfast and dinner",
+        "detail": "",
+        "price": 1500,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Pony at Kedarnath, both ways",
+        "detail": "",
+        "price": 7000,
+        "included": false,
+        "removable": true
+      }
+    ]
   },
   {
     "title": "Goa beach holiday",
@@ -74,7 +315,10 @@
     "region": "Goa",
     "place_code": "GOI",
     "category": "beach",
-    "travel_types": ["friends", "couple"],
+    "travel_types": [
+      "friends",
+      "couple"
+    ],
     "price": 11500,
     "duration_days": 4,
     "nights": 3,
@@ -82,21 +326,147 @@
     "best_season": "November to February",
     "photo_title": "Palolem Beach",
     "summary": "Three nights near Calangute with a North Goa tour, a South Goa day at Palolem and Colva, and an evening Mandovi river cruise.",
-    "highlights": ["Fort Aguada and Chapora Fort", "Old Goa churches", "Palolem and Colva beaches", "Mandovi sunset cruise"],
+    "highlights": [
+      "Fort Aguada and Chapora Fort",
+      "Old Goa churches",
+      "Palolem and Colva beaches",
+      "Mandovi sunset cruise"
+    ],
     "itinerary": [
-      {"day": 1, "title": "Arrive in Goa", "detail": "Pickup, check-in near Calangute, evening at Baga beach."},
-      {"day": 2, "title": "North Goa tour", "detail": "Fort Aguada, Anjuna, Vagator and Chapora Fort; evening river cruise."},
-      {"day": 3, "title": "South Goa tour", "detail": "Old Goa churches, Mangueshi temple, Colva and Palolem beaches."},
-      {"day": 4, "title": "Departure", "detail": "Drop at the airport or station."}
+      {
+        "day": 1,
+        "title": "Arrive in Goa",
+        "detail": "Pickup, check-in near Calangute, evening at Baga beach."
+      },
+      {
+        "day": 2,
+        "title": "North Goa tour",
+        "detail": "Fort Aguada, Anjuna, Vagator and Chapora Fort; evening river cruise."
+      },
+      {
+        "day": 3,
+        "title": "South Goa tour",
+        "detail": "Old Goa churches, Mangueshi temple, Colva and Palolem beaches."
+      },
+      {
+        "day": 4,
+        "title": "Departure",
+        "detail": "Drop at the airport or station."
+      }
     ],
     "inclusions": {
-      "stay": ["3 nights in a 3-star hotel, twin sharing"],
-      "transport": ["Airport or station transfers", "AC car for both sightseeing days"],
-      "meals": ["Breakfast"],
-      "activities": ["Mandovi river cruise"]
+      "stay": [
+        "3 nights in a 3-star hotel, twin sharing"
+      ],
+      "transport": [
+        "Airport or station transfers",
+        "AC car for both sightseeing days"
+      ],
+      "meals": [
+        "Breakfast"
+      ],
+      "activities": [
+        "Mandovi river cruise"
+      ]
     },
-    "exclusions": ["Flights or trains to Goa", "Water sports", "Entry tickets", "Lunch and dinner"],
-    "agency_name": "Sample listing (typical price)"
+    "exclusions": [
+      "Flights or trains to Goa",
+      "Water sports",
+      "Entry tickets",
+      "Lunch and dinner"
+    ],
+    "agency_name": "Sample listing (typical price)",
+    "starting_points": [
+      {
+        "label": "Join in Goa",
+        "from_city": "Goa",
+        "price": 11500,
+        "includes": "Reach Goa on your own",
+        "pickup": "Goa (Dabolim or Mopa) airport, Madgaon or Thivim station, any time on day 1",
+        "drop": "The same airport or station on the last day"
+      },
+      {
+        "label": "All inclusive from Bengaluru",
+        "from_city": "Bengaluru",
+        "price": 17500,
+        "includes": "Return flights Bengaluru to Goa",
+        "pickup": "Goa airport on arrival",
+        "drop": "Goa airport for your flight home"
+      },
+      {
+        "label": "All inclusive from Hyderabad",
+        "from_city": "Hyderabad",
+        "price": 18500,
+        "includes": "Return flights Hyderabad to Goa",
+        "pickup": "Goa airport on arrival",
+        "drop": "Goa airport for your flight home"
+      }
+    ],
+    "group_discounts": [
+      {
+        "min_people": 4,
+        "percent": 8
+      },
+      {
+        "min_people": 8,
+        "percent": 12
+      },
+      {
+        "min_people": 12,
+        "percent": 15
+      }
+    ],
+    "features": [
+      {
+        "name": "3-star hotel near Calangute",
+        "detail": "",
+        "price": 0,
+        "included": true,
+        "removable": false
+      },
+      {
+        "name": "North Goa tour",
+        "detail": "",
+        "price": 900,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "South Goa tour",
+        "detail": "",
+        "price": 900,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Mandovi river cruise",
+        "detail": "",
+        "price": 500,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Water sports combo at Baga (parasailing, jet ski, banana ride)",
+        "detail": "",
+        "price": 1800,
+        "included": false,
+        "removable": true
+      },
+      {
+        "name": "Scuba diving at Grande Island",
+        "detail": "",
+        "price": 3500,
+        "included": false,
+        "removable": true
+      },
+      {
+        "name": "Dudhsagar falls jeep trip",
+        "detail": "",
+        "price": 2800,
+        "included": false,
+        "removable": true
+      }
+    ]
   },
   {
     "title": "Kerala hills and backwaters",
@@ -104,7 +474,10 @@
     "region": "Kerala",
     "place_code": "munnar",
     "category": "backwaters",
-    "travel_types": ["family", "couple"],
+    "travel_types": [
+      "family",
+      "couple"
+    ],
     "price": 18000,
     "duration_days": 6,
     "nights": 5,
@@ -112,23 +485,144 @@
     "best_season": "September to March",
     "photo_title": "Alappuzha",
     "summary": "Tea gardens in Munnar, spice plantations and the Periyar lake at Thekkady, and a night on a houseboat in the Alappuzha backwaters.",
-    "highlights": ["Overnight houseboat with meals", "Eravikulam National Park", "Periyar lake boat ride", "Fort Kochi Chinese nets"],
+    "highlights": [
+      "Overnight houseboat with meals",
+      "Eravikulam National Park",
+      "Periyar lake boat ride",
+      "Fort Kochi Chinese nets"
+    ],
     "itinerary": [
-      {"day": 1, "title": "Kochi to Munnar", "detail": "Waterfalls on the way; tea gardens at sunset."},
-      {"day": 2, "title": "Munnar sightseeing", "detail": "Eravikulam park, Mattupetty dam, tea museum."},
-      {"day": 3, "title": "Munnar to Thekkady", "detail": "Spice plantation walk; optional Kathakali show."},
-      {"day": 4, "title": "Thekkady to Alappuzha", "detail": "Board the houseboat at noon, cruise the backwaters, night on board."},
-      {"day": 5, "title": "Alappuzha to Kochi", "detail": "Fort Kochi, Jew Town and the Chinese fishing nets."},
-      {"day": 6, "title": "Departure", "detail": "Drop at Kochi airport or Ernakulam station."}
+      {
+        "day": 1,
+        "title": "Kochi to Munnar",
+        "detail": "Waterfalls on the way; tea gardens at sunset."
+      },
+      {
+        "day": 2,
+        "title": "Munnar sightseeing",
+        "detail": "Eravikulam park, Mattupetty dam, tea museum."
+      },
+      {
+        "day": 3,
+        "title": "Munnar to Thekkady",
+        "detail": "Spice plantation walk; optional Kathakali show."
+      },
+      {
+        "day": 4,
+        "title": "Thekkady to Alappuzha",
+        "detail": "Board the houseboat at noon, cruise the backwaters, night on board."
+      },
+      {
+        "day": 5,
+        "title": "Alappuzha to Kochi",
+        "detail": "Fort Kochi, Jew Town and the Chinese fishing nets."
+      },
+      {
+        "day": 6,
+        "title": "Departure",
+        "detail": "Drop at Kochi airport or Ernakulam station."
+      }
     ],
     "inclusions": {
-      "stay": ["4 hotel nights", "1 night on a private AC houseboat"],
-      "transport": ["AC car for the whole trip"],
-      "meals": ["Breakfast daily", "All meals on the houseboat"],
+      "stay": [
+        "4 hotel nights",
+        "1 night on a private AC houseboat"
+      ],
+      "transport": [
+        "AC car for the whole trip"
+      ],
+      "meals": [
+        "Breakfast daily",
+        "All meals on the houseboat"
+      ],
       "activities": []
     },
-    "exclusions": ["Travel to Kochi", "Entry tickets and boat rides", "Kathakali and spa"],
-    "agency_name": "Sample listing (typical price)"
+    "exclusions": [
+      "Travel to Kochi",
+      "Entry tickets and boat rides",
+      "Kathakali and spa"
+    ],
+    "agency_name": "Sample listing (typical price)",
+    "starting_points": [
+      {
+        "label": "Join at Kochi",
+        "from_city": "Kochi",
+        "price": 18000,
+        "includes": "Reach Kochi on your own",
+        "pickup": "Kochi airport or Ernakulam Junction station, morning of day 1",
+        "drop": "Kochi airport or Ernakulam station on the last day"
+      },
+      {
+        "label": "All inclusive from Bengaluru",
+        "from_city": "Bengaluru",
+        "price": 24000,
+        "includes": "Return flights Bengaluru to Kochi",
+        "pickup": "Kochi airport on arrival",
+        "drop": "Kochi airport for your flight home"
+      },
+      {
+        "label": "All inclusive from Chennai",
+        "from_city": "Chennai",
+        "price": 24500,
+        "includes": "Return flights Chennai to Kochi",
+        "pickup": "Kochi airport on arrival",
+        "drop": "Kochi airport for your flight home"
+      }
+    ],
+    "group_discounts": [
+      {
+        "min_people": 4,
+        "percent": 5
+      },
+      {
+        "min_people": 6,
+        "percent": 10
+      }
+    ],
+    "features": [
+      {
+        "name": "Hotel stays",
+        "detail": "",
+        "price": 0,
+        "included": true,
+        "removable": false
+      },
+      {
+        "name": "Night on a private AC houseboat",
+        "detail": "Removed: a hotel night in Alappuzha instead",
+        "price": 4500,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Fort Kochi sightseeing",
+        "detail": "",
+        "price": 600,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Kathakali show at Thekkady",
+        "detail": "",
+        "price": 400,
+        "included": false,
+        "removable": true
+      },
+      {
+        "name": "Spice plantation tour",
+        "detail": "",
+        "price": 500,
+        "included": false,
+        "removable": true
+      },
+      {
+        "name": "Ayurvedic massage (60 min)",
+        "detail": "",
+        "price": 1800,
+        "included": false,
+        "removable": true
+      }
+    ]
   },
   {
     "title": "Ooty and Coorg",
@@ -136,30 +630,129 @@
     "region": "Tamil Nadu and Karnataka",
     "place_code": "udhagamandalam",
     "category": "hills",
-    "travel_types": ["family", "couple", "friends"],
-    "price": 14500,
+    "travel_types": [
+      "family",
+      "couple",
+      "friends"
+    ],
+    "price": 12500,
     "duration_days": 5,
     "nights": 4,
     "start_city": "Bengaluru",
     "best_season": "October to June",
     "photo_title": "Ooty",
     "summary": "Two classic South Indian hill stations from Bengaluru: the Nilgiris toy train and lakes of Ooty, then coffee estates and waterfalls in Coorg.",
-    "highlights": ["Nilgiri Mountain Railway ride", "Ooty lake and botanical garden", "Abbey Falls and Raja's Seat", "Namdroling Golden Temple"],
+    "highlights": [
+      "Nilgiri Mountain Railway ride",
+      "Ooty lake and botanical garden",
+      "Abbey Falls and Raja's Seat",
+      "Namdroling Golden Temple"
+    ],
     "itinerary": [
-      {"day": 1, "title": "Bengaluru to Ooty", "detail": "Via Mysuru and the Bandipur forest road."},
-      {"day": 2, "title": "Ooty", "detail": "Doddabetta peak, botanical garden, lake; toy train to Coonoor."},
-      {"day": 3, "title": "Ooty to Coorg", "detail": "Drive to Madikeri; Raja's Seat at sunset."},
-      {"day": 4, "title": "Coorg", "detail": "Abbey Falls, coffee estate walk, Golden Temple at Bylakuppe."},
-      {"day": 5, "title": "Back to Bengaluru", "detail": "Stop at Srirangapatna on the way."}
+      {
+        "day": 1,
+        "title": "Bengaluru to Ooty",
+        "detail": "Via Mysuru and the Bandipur forest road."
+      },
+      {
+        "day": 2,
+        "title": "Ooty",
+        "detail": "Doddabetta peak, botanical garden, lake; toy train to Coonoor."
+      },
+      {
+        "day": 3,
+        "title": "Ooty to Coorg",
+        "detail": "Drive to Madikeri; Raja's Seat at sunset."
+      },
+      {
+        "day": 4,
+        "title": "Coorg",
+        "detail": "Abbey Falls, coffee estate walk, Golden Temple at Bylakuppe."
+      },
+      {
+        "day": 5,
+        "title": "Back to Bengaluru",
+        "detail": "Stop at Srirangapatna on the way."
+      }
     ],
     "inclusions": {
-      "stay": ["2 nights Ooty, 2 nights Coorg, twin sharing"],
-      "transport": ["AC car from Bengaluru and back"],
-      "meals": ["Breakfast"],
-      "activities": ["Coffee estate walk"]
+      "stay": [
+        "2 nights Ooty, 2 nights Coorg, twin sharing"
+      ],
+      "transport": [
+        "AC car from Bengaluru and back"
+      ],
+      "meals": [
+        "Breakfast"
+      ],
+      "activities": [
+        "Coffee estate walk"
+      ]
     },
-    "exclusions": ["Toy train tickets", "Entry fees", "Lunch and dinner"],
-    "agency_name": "Sample listing (typical price)"
+    "exclusions": [
+      "Toy train tickets",
+      "Entry fees",
+      "Lunch and dinner"
+    ],
+    "agency_name": "Sample listing (typical price)",
+    "starting_points": [
+      {
+        "label": "From Bengaluru",
+        "from_city": "Bengaluru",
+        "price": 14500,
+        "includes": "AC car from your home in Bengaluru and back",
+        "pickup": "Your address in Bengaluru, 6:00 am on day 1",
+        "drop": "Your address in Bengaluru by night on the last day"
+      },
+      {
+        "label": "Join at Mysuru",
+        "from_city": "Mysuru",
+        "price": 12500,
+        "includes": "Reach Mysuru on your own",
+        "pickup": "Mysuru railway station or bus stand, 9:00 am on day 1",
+        "drop": "Mysuru railway station on the last day"
+      }
+    ],
+    "group_discounts": [
+      {
+        "min_people": 4,
+        "percent": 5
+      },
+      {
+        "min_people": 6,
+        "percent": 10
+      }
+    ],
+    "features": [
+      {
+        "name": "Hotel stays",
+        "detail": "",
+        "price": 0,
+        "included": true,
+        "removable": false
+      },
+      {
+        "name": "Coffee estate walk",
+        "detail": "",
+        "price": 400,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Nilgiri toy train, Ooty to Coonoor",
+        "detail": "Seats sell out: booked in advance",
+        "price": 600,
+        "included": false,
+        "removable": true
+      },
+      {
+        "name": "River rafting at Dubare (seasonal)",
+        "detail": "",
+        "price": 1200,
+        "included": false,
+        "removable": true
+      }
+    ]
   },
   {
     "title": "Manali snow holiday",
@@ -167,32 +760,161 @@
     "region": "Himachal Pradesh",
     "place_code": "manali-hp",
     "category": "hills",
-    "travel_types": ["friends", "couple", "family"],
-    "price": 13999,
+    "travel_types": [
+      "friends",
+      "couple",
+      "family"
+    ],
+    "price": 10999,
     "duration_days": 6,
     "nights": 5,
     "start_city": "Delhi",
     "best_season": "December to February for snow, April to June for sightseeing",
     "photo_title": "Solang Valley",
     "summary": "Overnight Volvo from Delhi, three nights in Manali with Solang Valley and the Atal Tunnel, and a stop in Kullu for river rafting.",
-    "highlights": ["Snow at Solang Valley", "Atal Tunnel to Sissu", "Hadimba temple and Old Manali", "Rafting on the Beas at Kullu"],
+    "highlights": [
+      "Snow at Solang Valley",
+      "Atal Tunnel to Sissu",
+      "Hadimba temple and Old Manali",
+      "Rafting on the Beas at Kullu"
+    ],
     "itinerary": [
-      {"day": 1, "title": "Overnight bus from Delhi", "detail": "AC Volvo leaves Delhi in the evening."},
-      {"day": 2, "title": "Arrive in Manali", "detail": "Check in; Mall Road and Hadimba temple."},
-      {"day": 3, "title": "Solang Valley", "detail": "Snow activities and the ropeway (extra cost)."},
-      {"day": 4, "title": "Atal Tunnel and Sissu", "detail": "Through the tunnel to the Lahaul valley, when the road is open."},
-      {"day": 5, "title": "Kullu and Manikaran", "detail": "Rafting, Manikaran gurudwara hot springs; overnight bus to Delhi."},
-      {"day": 6, "title": "Arrive in Delhi", "detail": "Morning arrival."}
+      {
+        "day": 1,
+        "title": "Overnight bus from Delhi",
+        "detail": "AC Volvo leaves Delhi in the evening."
+      },
+      {
+        "day": 2,
+        "title": "Arrive in Manali",
+        "detail": "Check in; Mall Road and Hadimba temple."
+      },
+      {
+        "day": 3,
+        "title": "Solang Valley",
+        "detail": "Snow activities and the ropeway (extra cost)."
+      },
+      {
+        "day": 4,
+        "title": "Atal Tunnel and Sissu",
+        "detail": "Through the tunnel to the Lahaul valley, when the road is open."
+      },
+      {
+        "day": 5,
+        "title": "Kullu and Manikaran",
+        "detail": "Rafting, Manikaran gurudwara hot springs; overnight bus to Delhi."
+      },
+      {
+        "day": 6,
+        "title": "Arrive in Delhi",
+        "detail": "Morning arrival."
+      }
     ],
     "inclusions": {
-      "stay": ["3 nights in Manali, twin or triple sharing"],
-      "transport": ["AC Volvo Delhi to Manali and back", "Car for sightseeing"],
-      "meals": ["Breakfast and dinner"],
+      "stay": [
+        "3 nights in Manali, twin or triple sharing"
+      ],
+      "transport": [
+        "AC Volvo Delhi to Manali and back",
+        "Car for sightseeing"
+      ],
+      "meals": [
+        "Breakfast and dinner"
+      ],
       "activities": []
     },
-    "exclusions": ["Snow gear and activities", "Rafting", "Atal Tunnel permit", "Lunch"],
+    "exclusions": [
+      "Snow gear and activities",
+      "Rafting",
+      "Atal Tunnel permit",
+      "Lunch"
+    ],
     "extra_costs": "Snow suits and boots are rented at Solang, about Rs 300 to 500.",
-    "agency_name": "Sample listing (typical price)"
+    "agency_name": "Sample listing (typical price)",
+    "starting_points": [
+      {
+        "label": "From Delhi",
+        "from_city": "Delhi",
+        "price": 13999,
+        "includes": "AC Volvo bus Delhi to Manali and back",
+        "pickup": "Majnu ka Tilla, Delhi, 6:00 pm on day 1",
+        "drop": "Majnu ka Tilla, Delhi, morning of the last day"
+      },
+      {
+        "label": "Join in Manali",
+        "from_city": "Manali",
+        "price": 10999,
+        "includes": "Reach Manali on your own",
+        "pickup": "Manali bus stand, morning of day 2",
+        "drop": "Manali bus stand, evening of day 5"
+      },
+      {
+        "label": "All inclusive from Bengaluru",
+        "from_city": "Bengaluru",
+        "price": 22999,
+        "includes": "Return flights Bengaluru to Delhi, then the Volvo",
+        "pickup": "Delhi airport, then the Volvo from Majnu ka Tilla",
+        "drop": "Delhi airport for your flight home"
+      }
+    ],
+    "group_discounts": [
+      {
+        "min_people": 4,
+        "percent": 8
+      },
+      {
+        "min_people": 8,
+        "percent": 12
+      },
+      {
+        "min_people": 12,
+        "percent": 15
+      }
+    ],
+    "features": [
+      {
+        "name": "Hotel in Manali, breakfast and dinner",
+        "detail": "",
+        "price": 0,
+        "included": true,
+        "removable": false
+      },
+      {
+        "name": "Volvo bus Delhi to Manali and back",
+        "detail": "",
+        "price": 0,
+        "included": true,
+        "removable": false
+      },
+      {
+        "name": "Kullu river rafting",
+        "detail": "",
+        "price": 800,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Solang ropeway",
+        "detail": "",
+        "price": 900,
+        "included": false,
+        "removable": true
+      },
+      {
+        "name": "Paragliding at Solang",
+        "detail": "",
+        "price": 3000,
+        "included": false,
+        "removable": true
+      },
+      {
+        "name": "Snow suit and boots",
+        "detail": "",
+        "price": 500,
+        "included": false,
+        "removable": true
+      }
+    ]
   },
   {
     "title": "Kashmir: Srinagar, Gulmarg, Pahalgam",
@@ -200,7 +922,10 @@
     "region": "Jammu and Kashmir",
     "place_code": "SXR",
     "category": "hills",
-    "travel_types": ["couple", "family"],
+    "travel_types": [
+      "couple",
+      "family"
+    ],
     "price": 21500,
     "duration_days": 6,
     "nights": 5,
@@ -208,23 +933,140 @@
     "best_season": "March to October; December to February for snow",
     "photo_title": "Dal Lake",
     "summary": "A night on a Dal Lake houseboat, the Gulmarg gondola and meadows, and the Lidder valley at Pahalgam.",
-    "highlights": ["Shikara ride on Dal Lake", "Gulmarg gondola", "Betaab and Aru valleys", "Mughal gardens"],
+    "highlights": [
+      "Shikara ride on Dal Lake",
+      "Gulmarg gondola",
+      "Betaab and Aru valleys",
+      "Mughal gardens"
+    ],
     "itinerary": [
-      {"day": 1, "title": "Arrive in Srinagar", "detail": "Houseboat check-in; evening shikara ride."},
-      {"day": 2, "title": "Srinagar", "detail": "Mughal gardens: Nishat, Shalimar, Chashme Shahi."},
-      {"day": 3, "title": "Gulmarg", "detail": "Day trip; gondola ride (extra cost)."},
-      {"day": 4, "title": "Srinagar to Pahalgam", "detail": "Saffron fields and Avantipur ruins on the way."},
-      {"day": 5, "title": "Pahalgam", "detail": "Betaab, Aru and Chandanwari by local cab."},
-      {"day": 6, "title": "Departure", "detail": "Drive back to Srinagar airport."}
+      {
+        "day": 1,
+        "title": "Arrive in Srinagar",
+        "detail": "Houseboat check-in; evening shikara ride."
+      },
+      {
+        "day": 2,
+        "title": "Srinagar",
+        "detail": "Mughal gardens: Nishat, Shalimar, Chashme Shahi."
+      },
+      {
+        "day": 3,
+        "title": "Gulmarg",
+        "detail": "Day trip; gondola ride (extra cost)."
+      },
+      {
+        "day": 4,
+        "title": "Srinagar to Pahalgam",
+        "detail": "Saffron fields and Avantipur ruins on the way."
+      },
+      {
+        "day": 5,
+        "title": "Pahalgam",
+        "detail": "Betaab, Aru and Chandanwari by local cab."
+      },
+      {
+        "day": 6,
+        "title": "Departure",
+        "detail": "Drive back to Srinagar airport."
+      }
     ],
     "inclusions": {
-      "stay": ["1 night houseboat", "4 hotel nights"],
-      "transport": ["Airport transfers", "Car for sightseeing"],
-      "meals": ["Breakfast and dinner"],
-      "activities": ["One-hour shikara ride"]
+      "stay": [
+        "1 night houseboat",
+        "4 hotel nights"
+      ],
+      "transport": [
+        "Airport transfers",
+        "Car for sightseeing"
+      ],
+      "meals": [
+        "Breakfast and dinner"
+      ],
+      "activities": [
+        "One-hour shikara ride"
+      ]
     },
-    "exclusions": ["Flights", "Gondola tickets", "Local union cabs in Pahalgam and Gulmarg", "Pony rides"],
-    "agency_name": "Sample listing (typical price)"
+    "exclusions": [
+      "Flights",
+      "Gondola tickets",
+      "Local union cabs in Pahalgam and Gulmarg",
+      "Pony rides"
+    ],
+    "agency_name": "Sample listing (typical price)",
+    "starting_points": [
+      {
+        "label": "Join at Srinagar",
+        "from_city": "Srinagar",
+        "price": 21500,
+        "includes": "Reach Srinagar on your own",
+        "pickup": "Srinagar airport, any time on day 1",
+        "drop": "Srinagar airport on the last day"
+      },
+      {
+        "label": "All inclusive from Delhi",
+        "from_city": "Delhi",
+        "price": 29500,
+        "includes": "Return flights Delhi to Srinagar",
+        "pickup": "Srinagar airport on arrival",
+        "drop": "Srinagar airport for your flight home"
+      },
+      {
+        "label": "All inclusive from Bengaluru",
+        "from_city": "Bengaluru",
+        "price": 36500,
+        "includes": "Return flights Bengaluru to Srinagar",
+        "pickup": "Srinagar airport on arrival",
+        "drop": "Srinagar airport for your flight home"
+      }
+    ],
+    "group_discounts": [
+      {
+        "min_people": 4,
+        "percent": 5
+      },
+      {
+        "min_people": 6,
+        "percent": 10
+      }
+    ],
+    "features": [
+      {
+        "name": "Houseboat night",
+        "detail": "",
+        "price": 0,
+        "included": true,
+        "removable": false
+      },
+      {
+        "name": "Shikara ride on Dal Lake",
+        "detail": "",
+        "price": 800,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Gulmarg gondola, phase 1 and 2",
+        "detail": "",
+        "price": 2700,
+        "included": false,
+        "removable": true
+      },
+      {
+        "name": "Pony ride at Pahalgam",
+        "detail": "",
+        "price": 1500,
+        "included": false,
+        "removable": true
+      },
+      {
+        "name": "Skiing lesson at Gulmarg (winter)",
+        "detail": "",
+        "price": 2500,
+        "included": false,
+        "removable": true
+      }
+    ]
   },
   {
     "title": "Netravati Peak weekend trek",
@@ -232,28 +1074,111 @@
     "region": "Karnataka",
     "place_code": null,
     "category": "trek",
-    "travel_types": ["friends", "solo", "group"],
-    "price": 3499,
+    "travel_types": [
+      "friends",
+      "solo",
+      "group"
+    ],
+    "price": 2199,
     "duration_days": 2,
     "nights": 1,
     "start_city": "Bengaluru",
     "best_season": "October to May (closed in the monsoon)",
     "photo_title": "Netravati Peak",
     "summary": "An overnight bus from Bengaluru, a 14 km day trek through shola grasslands to Netravati Peak, and back by Monday morning.",
-    "highlights": ["Rolling Western Ghats grasslands", "Views of Kudremukh peak", "Small group with a trek leader"],
+    "highlights": [
+      "Rolling Western Ghats grasslands",
+      "Views of Kudremukh peak",
+      "Small group with a trek leader"
+    ],
     "itinerary": [
-      {"day": 1, "title": "Overnight to Samse", "detail": "Leave Bengaluru Friday night by bus."},
-      {"day": 2, "title": "Trek and return", "detail": "Breakfast at the homestay, forest permit, 14 km round trek, lunch, bus back to Bengaluru overnight."}
+      {
+        "day": 1,
+        "title": "Overnight to Samse",
+        "detail": "Leave Bengaluru Friday night by bus."
+      },
+      {
+        "day": 2,
+        "title": "Trek and return",
+        "detail": "Breakfast at the homestay, forest permit, 14 km round trek, lunch, bus back to Bengaluru overnight."
+      }
     ],
     "inclusions": {
-      "stay": ["Homestay to freshen up"],
-      "transport": ["Non-AC bus from Bengaluru and back"],
-      "meals": ["Breakfast and lunch"],
-      "activities": ["Forest department permit", "Trek leader"]
+      "stay": [
+        "Homestay to freshen up"
+      ],
+      "transport": [
+        "Non-AC bus from Bengaluru and back"
+      ],
+      "meals": [
+        "Breakfast and lunch"
+      ],
+      "activities": [
+        "Forest department permit",
+        "Trek leader"
+      ]
     },
-    "exclusions": ["Personal snacks and water", "Camera fees"],
+    "exclusions": [
+      "Personal snacks and water",
+      "Camera fees"
+    ],
     "extra_costs": "The forest department limits trekkers per day; slots are booked online in advance.",
-    "agency_name": "Sample listing (typical price)"
+    "agency_name": "Sample listing (typical price)",
+    "starting_points": [
+      {
+        "label": "From Bengaluru",
+        "from_city": "Bengaluru",
+        "price": 3499,
+        "includes": "Non-AC bus Bengaluru to Samse and back",
+        "pickup": "Near Majestic (Kempegowda bus station), Bengaluru, 9:30 pm Friday",
+        "drop": "Majestic, Bengaluru, about 6:00 am Monday"
+      },
+      {
+        "label": "Join at Samse",
+        "from_city": "Samse",
+        "price": 2199,
+        "includes": "Reach Samse village on your own",
+        "pickup": "Homestay at Samse, 6:00 am Saturday",
+        "drop": "Homestay at Samse, 4:00 pm Saturday"
+      }
+    ],
+    "group_discounts": [
+      {
+        "min_people": 4,
+        "percent": 8
+      },
+      {
+        "min_people": 8,
+        "percent": 12
+      },
+      {
+        "min_people": 12,
+        "percent": 15
+      }
+    ],
+    "features": [
+      {
+        "name": "Forest permit and trek leader",
+        "detail": "",
+        "price": 0,
+        "included": true,
+        "removable": false
+      },
+      {
+        "name": "Breakfast and lunch",
+        "detail": "",
+        "price": 400,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Extra night at the Samse homestay",
+        "detail": "",
+        "price": 1200,
+        "included": false,
+        "removable": true
+      }
+    ]
   },
   {
     "title": "Kudremukh peak trek",
@@ -261,27 +1186,110 @@
     "region": "Karnataka",
     "place_code": null,
     "category": "trek",
-    "travel_types": ["friends", "solo", "group"],
-    "price": 3299,
+    "travel_types": [
+      "friends",
+      "solo",
+      "group"
+    ],
+    "price": 1999,
     "duration_days": 2,
     "nights": 1,
     "start_city": "Bengaluru",
     "best_season": "October to February",
     "photo_title": "Kudremukh",
     "summary": "One of the Western Ghats' best-known treks: about 20 km through streams and grassy ridges to the horse-face peak.",
-    "highlights": ["Third highest peak in Karnataka", "Lobo's Place viewpoint", "Stream crossings and shola forest"],
+    "highlights": [
+      "Third highest peak in Karnataka",
+      "Lobo's Place viewpoint",
+      "Stream crossings and shola forest"
+    ],
     "itinerary": [
-      {"day": 1, "title": "Overnight to Mullodi", "detail": "Bus from Bengaluru on Friday night."},
-      {"day": 2, "title": "Trek and return", "detail": "Jeep to the base, trek to the summit and back, dinner, overnight bus to Bengaluru."}
+      {
+        "day": 1,
+        "title": "Overnight to Mullodi",
+        "detail": "Bus from Bengaluru on Friday night."
+      },
+      {
+        "day": 2,
+        "title": "Trek and return",
+        "detail": "Jeep to the base, trek to the summit and back, dinner, overnight bus to Bengaluru."
+      }
     ],
     "inclusions": {
-      "stay": ["Homestay to freshen up"],
-      "transport": ["Bus from Bengaluru and back", "Jeep to the trek start"],
-      "meals": ["Breakfast, lunch and dinner"],
-      "activities": ["Forest permit", "Trek leader"]
+      "stay": [
+        "Homestay to freshen up"
+      ],
+      "transport": [
+        "Bus from Bengaluru and back",
+        "Jeep to the trek start"
+      ],
+      "meals": [
+        "Breakfast, lunch and dinner"
+      ],
+      "activities": [
+        "Forest permit",
+        "Trek leader"
+      ]
     },
-    "exclusions": ["Personal expenses"],
-    "agency_name": "Sample listing (typical price)"
+    "exclusions": [
+      "Personal expenses"
+    ],
+    "agency_name": "Sample listing (typical price)",
+    "starting_points": [
+      {
+        "label": "From Bengaluru",
+        "from_city": "Bengaluru",
+        "price": 3299,
+        "includes": "Bus Bengaluru to Mullodi and back",
+        "pickup": "Near Majestic, Bengaluru, 9:30 pm Friday",
+        "drop": "Majestic, Bengaluru, about 6:00 am Monday"
+      },
+      {
+        "label": "Join at Kalasa",
+        "from_city": "Kalasa",
+        "price": 1999,
+        "includes": "Reach Kalasa on your own",
+        "pickup": "Kalasa bus stand, 6:00 am Saturday",
+        "drop": "Kalasa bus stand, Saturday evening"
+      }
+    ],
+    "group_discounts": [
+      {
+        "min_people": 4,
+        "percent": 8
+      },
+      {
+        "min_people": 8,
+        "percent": 12
+      },
+      {
+        "min_people": 12,
+        "percent": 15
+      }
+    ],
+    "features": [
+      {
+        "name": "Forest permit and trek leader",
+        "detail": "",
+        "price": 0,
+        "included": true,
+        "removable": false
+      },
+      {
+        "name": "Jeep to the trek start",
+        "detail": "",
+        "price": 300,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Meals",
+        "detail": "",
+        "price": 600,
+        "included": true,
+        "removable": true
+      }
+    ]
   },
   {
     "title": "Rishikesh rafting and camping",
@@ -289,28 +1297,143 @@
     "region": "Uttarakhand",
     "place_code": "rishikesh",
     "category": "adventure",
-    "travel_types": ["friends", "solo", "group"],
-    "price": 5499,
+    "travel_types": [
+      "friends",
+      "solo",
+      "group"
+    ],
+    "price": 3999,
     "duration_days": 3,
     "nights": 2,
     "start_city": "Delhi",
     "best_season": "October to June",
     "photo_title": "Rishikesh",
     "summary": "Riverside camps at Shivpuri, 16 km of Ganga rapids, a bonfire night and the evening aarti at Triveni Ghat.",
-    "highlights": ["16 km rafting, grade III rapids", "Beach camp with bonfire", "Laxman Jhula and Triveni Ghat aarti"],
+    "highlights": [
+      "16 km rafting, grade III rapids",
+      "Beach camp with bonfire",
+      "Laxman Jhula and Triveni Ghat aarti"
+    ],
     "itinerary": [
-      {"day": 1, "title": "Delhi to Shivpuri", "detail": "Reach the camp by afternoon; volleyball and bonfire."},
-      {"day": 2, "title": "Rafting", "detail": "Shivpuri to Rishikesh by raft; evening at Triveni Ghat."},
-      {"day": 3, "title": "Back to Delhi", "detail": "Breakfast and checkout."}
+      {
+        "day": 1,
+        "title": "Delhi to Shivpuri",
+        "detail": "Reach the camp by afternoon; volleyball and bonfire."
+      },
+      {
+        "day": 2,
+        "title": "Rafting",
+        "detail": "Shivpuri to Rishikesh by raft; evening at Triveni Ghat."
+      },
+      {
+        "day": 3,
+        "title": "Back to Delhi",
+        "detail": "Breakfast and checkout."
+      }
     ],
     "inclusions": {
-      "stay": ["2 nights in Swiss tents, triple sharing"],
-      "transport": ["Pickup from the camp to the rafting start"],
-      "meals": ["All meals at the camp"],
-      "activities": ["Rafting with guide and gear", "Bonfire"]
+      "stay": [
+        "2 nights in Swiss tents, triple sharing"
+      ],
+      "transport": [
+        "Pickup from the camp to the rafting start"
+      ],
+      "meals": [
+        "All meals at the camp"
+      ],
+      "activities": [
+        "Rafting with guide and gear",
+        "Bonfire"
+      ]
     },
-    "exclusions": ["Travel to Rishikesh", "Bungee and other activities"],
-    "agency_name": "Sample listing (typical price)"
+    "exclusions": [
+      "Travel to Rishikesh",
+      "Bungee and other activities"
+    ],
+    "agency_name": "Sample listing (typical price)",
+    "starting_points": [
+      {
+        "label": "From Delhi",
+        "from_city": "Delhi",
+        "price": 5499,
+        "includes": "AC Tempo Traveller Delhi to Shivpuri and back",
+        "pickup": "Akshardham metro station, Delhi, 6:00 am on day 1",
+        "drop": "Akshardham metro station by 8:00 pm on the last day"
+      },
+      {
+        "label": "Join at Rishikesh",
+        "from_city": "Rishikesh",
+        "price": 3999,
+        "includes": "Reach Rishikesh on your own",
+        "pickup": "Rishikesh bus stand or Yog Nagari station, noon on day 1",
+        "drop": "Rishikesh bus stand, 11:00 am on the last day"
+      }
+    ],
+    "group_discounts": [
+      {
+        "min_people": 4,
+        "percent": 8
+      },
+      {
+        "min_people": 8,
+        "percent": 12
+      },
+      {
+        "min_people": 12,
+        "percent": 15
+      }
+    ],
+    "features": [
+      {
+        "name": "Swiss tent camp, all meals",
+        "detail": "",
+        "price": 0,
+        "included": true,
+        "removable": false
+      },
+      {
+        "name": "River rafting, 16 km (Shivpuri to Rishikesh)",
+        "detail": "Grade III rapids with guide and gear",
+        "price": 1000,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Bonfire night",
+        "detail": "",
+        "price": 200,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Bungee jumping (83 m, Mohan Chatti)",
+        "detail": "Minimum age 12, weight 40-110 kg",
+        "price": 3700,
+        "included": false,
+        "removable": true
+      },
+      {
+        "name": "Flying fox",
+        "detail": "",
+        "price": 1800,
+        "included": false,
+        "removable": true
+      },
+      {
+        "name": "Giant swing",
+        "detail": "",
+        "price": 3300,
+        "included": false,
+        "removable": true
+      },
+      {
+        "name": "Cliff jumping",
+        "detail": "Done during the rafting",
+        "price": 300,
+        "included": false,
+        "removable": true
+      }
+    ]
   },
   {
     "title": "Hampi heritage weekend",
@@ -318,28 +1441,131 @@
     "region": "Karnataka",
     "place_code": null,
     "category": "heritage",
-    "travel_types": ["friends", "couple", "solo"],
-    "price": 6500,
+    "travel_types": [
+      "friends",
+      "couple",
+      "solo"
+    ],
+    "price": 4200,
     "duration_days": 3,
     "nights": 2,
     "start_city": "Bengaluru",
     "best_season": "October to February",
     "photo_title": "Hampi",
     "summary": "The ruins of the Vijayanagara capital, a UNESCO World Heritage Site, with a guided walk, a coracle ride and sunset from Matanga Hill.",
-    "highlights": ["Virupaksha and Vittala temples", "The stone chariot", "Coracle ride on the Tungabhadra", "Sunset at Matanga Hill"],
+    "highlights": [
+      "Virupaksha and Vittala temples",
+      "The stone chariot",
+      "Coracle ride on the Tungabhadra",
+      "Sunset at Matanga Hill"
+    ],
     "itinerary": [
-      {"day": 1, "title": "Overnight to Hospet", "detail": "Train or bus from Bengaluru on Friday night."},
-      {"day": 2, "title": "Hampi", "detail": "Guided tour of the royal centre and sacred centre; coracle ride."},
-      {"day": 3, "title": "Hampi and back", "detail": "Sunrise at Matanga Hill, Hampi bazaar; overnight back to Bengaluru."}
+      {
+        "day": 1,
+        "title": "Overnight to Hospet",
+        "detail": "Train or bus from Bengaluru on Friday night."
+      },
+      {
+        "day": 2,
+        "title": "Hampi",
+        "detail": "Guided tour of the royal centre and sacred centre; coracle ride."
+      },
+      {
+        "day": 3,
+        "title": "Hampi and back",
+        "detail": "Sunrise at Matanga Hill, Hampi bazaar; overnight back to Bengaluru."
+      }
     ],
     "inclusions": {
-      "stay": ["1 night in a guest house"],
-      "transport": ["Sleeper bus or train from Bengaluru and back", "Auto for sightseeing"],
-      "meals": ["Breakfast"],
-      "activities": ["Licensed guide for one day", "Coracle ride"]
+      "stay": [
+        "1 night in a guest house"
+      ],
+      "transport": [
+        "Sleeper bus or train from Bengaluru and back",
+        "Auto for sightseeing"
+      ],
+      "meals": [
+        "Breakfast"
+      ],
+      "activities": [
+        "Licensed guide for one day",
+        "Coracle ride"
+      ]
     },
-    "exclusions": ["Monument entry tickets", "Lunch and dinner"],
-    "agency_name": "Sample listing (typical price)"
+    "exclusions": [
+      "Monument entry tickets",
+      "Lunch and dinner"
+    ],
+    "agency_name": "Sample listing (typical price)",
+    "starting_points": [
+      {
+        "label": "From Bengaluru",
+        "from_city": "Bengaluru",
+        "price": 6500,
+        "includes": "Sleeper bus Bengaluru to Hospet and back",
+        "pickup": "Anand Rao Circle, Bengaluru, 10:00 pm Friday",
+        "drop": "Anand Rao Circle, Bengaluru, about 6:00 am Monday"
+      },
+      {
+        "label": "Join at Hospet",
+        "from_city": "Hospet",
+        "price": 4200,
+        "includes": "Reach Hospet on your own",
+        "pickup": "Hosapete Junction station, 7:00 am Saturday",
+        "drop": "Hosapete Junction station, 8:00 pm Sunday"
+      }
+    ],
+    "group_discounts": [
+      {
+        "min_people": 4,
+        "percent": 8
+      },
+      {
+        "min_people": 8,
+        "percent": 12
+      },
+      {
+        "min_people": 12,
+        "percent": 15
+      }
+    ],
+    "features": [
+      {
+        "name": "Guest house stay",
+        "detail": "",
+        "price": 0,
+        "included": true,
+        "removable": false
+      },
+      {
+        "name": "Licensed guide for a day",
+        "detail": "",
+        "price": 400,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Coracle ride",
+        "detail": "",
+        "price": 300,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Bicycle hire for a day",
+        "detail": "",
+        "price": 200,
+        "included": false,
+        "removable": true
+      },
+      {
+        "name": "Bouldering session",
+        "detail": "",
+        "price": 1200,
+        "included": false,
+        "removable": true
+      }
+    ]
   },
   {
     "title": "Gokarna beach trek",
@@ -347,28 +1573,121 @@
     "region": "Karnataka",
     "place_code": "gokarna",
     "category": "weekend",
-    "travel_types": ["friends", "solo"],
-    "price": 4999,
+    "travel_types": [
+      "friends",
+      "solo"
+    ],
+    "price": 3299,
     "duration_days": 3,
     "nights": 2,
     "start_city": "Bengaluru",
     "best_season": "October to March",
     "photo_title": "Gokarna, Karnataka",
     "summary": "Walk the cliffs between Kudle, Om, Half Moon and Paradise beaches, then a night in a beach camp.",
-    "highlights": ["Beach trek over the headlands", "Mahabaleshwar temple", "Beach camp under the stars"],
+    "highlights": [
+      "Beach trek over the headlands",
+      "Mahabaleshwar temple",
+      "Beach camp under the stars"
+    ],
     "itinerary": [
-      {"day": 1, "title": "Overnight to Gokarna", "detail": "Bus from Bengaluru on Friday night."},
-      {"day": 2, "title": "Beach trek", "detail": "Kudle to Paradise beach on foot, boat back; night at a beach camp."},
-      {"day": 3, "title": "Temple town and back", "detail": "Mahabaleshwar temple, overnight bus to Bengaluru."}
+      {
+        "day": 1,
+        "title": "Overnight to Gokarna",
+        "detail": "Bus from Bengaluru on Friday night."
+      },
+      {
+        "day": 2,
+        "title": "Beach trek",
+        "detail": "Kudle to Paradise beach on foot, boat back; night at a beach camp."
+      },
+      {
+        "day": 3,
+        "title": "Temple town and back",
+        "detail": "Mahabaleshwar temple, overnight bus to Bengaluru."
+      }
     ],
     "inclusions": {
-      "stay": ["1 night beach camp"],
-      "transport": ["Bus from Bengaluru and back", "Boat from Paradise beach"],
-      "meals": ["Breakfast and dinner"],
-      "activities": ["Trek leader"]
+      "stay": [
+        "1 night beach camp"
+      ],
+      "transport": [
+        "Bus from Bengaluru and back",
+        "Boat from Paradise beach"
+      ],
+      "meals": [
+        "Breakfast and dinner"
+      ],
+      "activities": [
+        "Trek leader"
+      ]
     },
-    "exclusions": ["Lunch", "Water sports"],
-    "agency_name": "Sample listing (typical price)"
+    "exclusions": [
+      "Lunch",
+      "Water sports"
+    ],
+    "agency_name": "Sample listing (typical price)",
+    "starting_points": [
+      {
+        "label": "From Bengaluru",
+        "from_city": "Bengaluru",
+        "price": 4999,
+        "includes": "Sleeper bus Bengaluru to Gokarna and back",
+        "pickup": "Majestic, Bengaluru, 9:00 pm Friday",
+        "drop": "Majestic, Bengaluru, about 6:00 am Monday"
+      },
+      {
+        "label": "Join at Gokarna",
+        "from_city": "Gokarna",
+        "price": 3299,
+        "includes": "Reach Gokarna on your own",
+        "pickup": "Gokarna bus stand, 7:00 am Saturday",
+        "drop": "Gokarna bus stand, 6:00 pm Sunday"
+      }
+    ],
+    "group_discounts": [
+      {
+        "min_people": 4,
+        "percent": 8
+      },
+      {
+        "min_people": 8,
+        "percent": 12
+      },
+      {
+        "min_people": 12,
+        "percent": 15
+      }
+    ],
+    "features": [
+      {
+        "name": "Beach camp night",
+        "detail": "",
+        "price": 0,
+        "included": true,
+        "removable": false
+      },
+      {
+        "name": "Boat from Paradise beach",
+        "detail": "",
+        "price": 300,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Kayaking at Kudle beach",
+        "detail": "",
+        "price": 600,
+        "included": false,
+        "removable": true
+      },
+      {
+        "name": "Dolphin-watching boat",
+        "detail": "",
+        "price": 500,
+        "included": false,
+        "removable": true
+      }
+    ]
   },
   {
     "title": "Andaman islands",
@@ -376,7 +1695,10 @@
     "region": "Andaman and Nicobar Islands",
     "place_code": "port-blair",
     "category": "beach",
-    "travel_types": ["couple", "family"],
+    "travel_types": [
+      "couple",
+      "family"
+    ],
     "price": 32000,
     "duration_days": 6,
     "nights": 5,
@@ -384,23 +1706,153 @@
     "best_season": "October to May",
     "photo_title": "Radhanagar Beach",
     "summary": "Cellular Jail and its light show, Radhanagar beach on Havelock, and the coral reefs of Neil Island, with ferries booked.",
-    "highlights": ["Radhanagar beach", "Snorkelling at Elephant beach", "Cellular Jail light and sound show", "Natural bridge at Neil"],
+    "highlights": [
+      "Radhanagar beach",
+      "Snorkelling at Elephant beach",
+      "Cellular Jail light and sound show",
+      "Natural bridge at Neil"
+    ],
     "itinerary": [
-      {"day": 1, "title": "Port Blair", "detail": "Cellular Jail and the evening light show."},
-      {"day": 2, "title": "Ferry to Havelock", "detail": "Radhanagar beach at sunset."},
-      {"day": 3, "title": "Havelock", "detail": "Elephant beach and snorkelling."},
-      {"day": 4, "title": "Neil Island", "detail": "Ferry to Neil; Bharatpur beach and the natural bridge."},
-      {"day": 5, "title": "Back to Port Blair", "detail": "Ferry back; Corbyn's Cove."},
-      {"day": 6, "title": "Departure", "detail": "Drop at the airport."}
+      {
+        "day": 1,
+        "title": "Port Blair",
+        "detail": "Cellular Jail and the evening light show."
+      },
+      {
+        "day": 2,
+        "title": "Ferry to Havelock",
+        "detail": "Radhanagar beach at sunset."
+      },
+      {
+        "day": 3,
+        "title": "Havelock",
+        "detail": "Elephant beach and snorkelling."
+      },
+      {
+        "day": 4,
+        "title": "Neil Island",
+        "detail": "Ferry to Neil; Bharatpur beach and the natural bridge."
+      },
+      {
+        "day": 5,
+        "title": "Back to Port Blair",
+        "detail": "Ferry back; Corbyn's Cove."
+      },
+      {
+        "day": 6,
+        "title": "Departure",
+        "detail": "Drop at the airport."
+      }
     ],
     "inclusions": {
-      "stay": ["5 nights in resorts, twin sharing"],
-      "transport": ["Private ferries between the islands", "All transfers"],
-      "meals": ["Breakfast"],
-      "activities": ["Light and sound show", "Basic snorkelling"]
+      "stay": [
+        "5 nights in resorts, twin sharing"
+      ],
+      "transport": [
+        "Private ferries between the islands",
+        "All transfers"
+      ],
+      "meals": [
+        "Breakfast"
+      ],
+      "activities": [
+        "Light and sound show",
+        "Basic snorkelling"
+      ]
     },
-    "exclusions": ["Flights to Port Blair", "Scuba diving", "Lunch and dinner"],
-    "agency_name": "Sample listing (typical price)"
+    "exclusions": [
+      "Flights to Port Blair",
+      "Scuba diving",
+      "Lunch and dinner"
+    ],
+    "agency_name": "Sample listing (typical price)",
+    "starting_points": [
+      {
+        "label": "Join at Port Blair",
+        "from_city": "Port Blair",
+        "price": 32000,
+        "includes": "Reach Port Blair on your own",
+        "pickup": "Port Blair (Veer Savarkar) airport, any time on day 1",
+        "drop": "Port Blair airport on the last day"
+      },
+      {
+        "label": "All inclusive from Chennai",
+        "from_city": "Chennai",
+        "price": 44000,
+        "includes": "Return flights Chennai to Port Blair",
+        "pickup": "Port Blair airport on arrival",
+        "drop": "Port Blair airport for your flight home"
+      },
+      {
+        "label": "All inclusive from Bengaluru",
+        "from_city": "Bengaluru",
+        "price": 46000,
+        "includes": "Return flights Bengaluru to Port Blair",
+        "pickup": "Port Blair airport on arrival",
+        "drop": "Port Blair airport for your flight home"
+      }
+    ],
+    "group_discounts": [
+      {
+        "min_people": 4,
+        "percent": 5
+      },
+      {
+        "min_people": 6,
+        "percent": 10
+      }
+    ],
+    "features": [
+      {
+        "name": "Resort stays",
+        "detail": "",
+        "price": 0,
+        "included": true,
+        "removable": false
+      },
+      {
+        "name": "Ferries between islands",
+        "detail": "",
+        "price": 0,
+        "included": true,
+        "removable": false
+      },
+      {
+        "name": "Basic snorkelling at Elephant beach",
+        "detail": "",
+        "price": 1000,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Cellular Jail light and sound show",
+        "detail": "",
+        "price": 300,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Scuba diving, beginner dive",
+        "detail": "",
+        "price": 4500,
+        "included": false,
+        "removable": true
+      },
+      {
+        "name": "Sea walk at North Bay",
+        "detail": "",
+        "price": 3500,
+        "included": false,
+        "removable": true
+      },
+      {
+        "name": "Glass-bottom boat",
+        "detail": "",
+        "price": 800,
+        "included": false,
+        "removable": true
+      }
+    ]
   },
   {
     "title": "Varanasi, Prayagraj and Ayodhya",
@@ -408,7 +1860,10 @@
     "region": "Uttar Pradesh",
     "place_code": "varanasi",
     "category": "pilgrimage",
-    "travel_types": ["family", "group"],
+    "travel_types": [
+      "family",
+      "group"
+    ],
     "price": 16500,
     "duration_days": 5,
     "nights": 4,
@@ -416,22 +1871,124 @@
     "best_season": "October to March",
     "photo_title": "Varanasi",
     "summary": "The Ganga aarti and ghats of Varanasi, the Triveni Sangam at Prayagraj, and the Ram Mandir at Ayodhya.",
-    "highlights": ["Dashashwamedh ghat aarti", "Sunrise boat ride", "Triveni Sangam", "Ram Mandir"],
+    "highlights": [
+      "Dashashwamedh ghat aarti",
+      "Sunrise boat ride",
+      "Triveni Sangam",
+      "Ram Mandir"
+    ],
     "itinerary": [
-      {"day": 1, "title": "Varanasi", "detail": "Arrive; evening Ganga aarti."},
-      {"day": 2, "title": "Varanasi", "detail": "Sunrise boat ride, Kashi Vishwanath, Sarnath."},
-      {"day": 3, "title": "Prayagraj", "detail": "Triveni Sangam boat ride; drive on to Ayodhya."},
-      {"day": 4, "title": "Ayodhya", "detail": "Ram Mandir, Hanuman Garhi, Saryu aarti."},
-      {"day": 5, "title": "Departure", "detail": "Drop at Ayodhya or Lucknow."}
+      {
+        "day": 1,
+        "title": "Varanasi",
+        "detail": "Arrive; evening Ganga aarti."
+      },
+      {
+        "day": 2,
+        "title": "Varanasi",
+        "detail": "Sunrise boat ride, Kashi Vishwanath, Sarnath."
+      },
+      {
+        "day": 3,
+        "title": "Prayagraj",
+        "detail": "Triveni Sangam boat ride; drive on to Ayodhya."
+      },
+      {
+        "day": 4,
+        "title": "Ayodhya",
+        "detail": "Ram Mandir, Hanuman Garhi, Saryu aarti."
+      },
+      {
+        "day": 5,
+        "title": "Departure",
+        "detail": "Drop at Ayodhya or Lucknow."
+      }
     ],
     "inclusions": {
-      "stay": ["4 nights, twin sharing"],
-      "transport": ["AC car throughout"],
-      "meals": ["Breakfast"],
-      "activities": ["Boat rides at Varanasi and the Sangam"]
+      "stay": [
+        "4 nights, twin sharing"
+      ],
+      "transport": [
+        "AC car throughout"
+      ],
+      "meals": [
+        "Breakfast"
+      ],
+      "activities": [
+        "Boat rides at Varanasi and the Sangam"
+      ]
     },
-    "exclusions": ["Travel to Varanasi", "Puja and VIP darshan fees", "Lunch and dinner"],
-    "agency_name": "Sample listing (typical price)"
+    "exclusions": [
+      "Travel to Varanasi",
+      "Puja and VIP darshan fees",
+      "Lunch and dinner"
+    ],
+    "agency_name": "Sample listing (typical price)",
+    "starting_points": [
+      {
+        "label": "Join at Varanasi",
+        "from_city": "Varanasi",
+        "price": 16500,
+        "includes": "Reach Varanasi on your own",
+        "pickup": "Varanasi airport or Varanasi Junction station, day 1",
+        "drop": "Ayodhya Dham station, or Lucknow airport, on the last day"
+      },
+      {
+        "label": "All inclusive from Bengaluru",
+        "from_city": "Bengaluru",
+        "price": 27500,
+        "includes": "Flights Bengaluru to Varanasi and Lucknow to Bengaluru",
+        "pickup": "Varanasi airport on arrival",
+        "drop": "Lucknow airport for your flight home"
+      }
+    ],
+    "group_discounts": [
+      {
+        "min_people": 4,
+        "percent": 5
+      },
+      {
+        "min_people": 6,
+        "percent": 10
+      }
+    ],
+    "features": [
+      {
+        "name": "Hotel stays",
+        "detail": "",
+        "price": 0,
+        "included": true,
+        "removable": false
+      },
+      {
+        "name": "Sunrise boat ride at Varanasi",
+        "detail": "",
+        "price": 400,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Sangam boat ride",
+        "detail": "",
+        "price": 300,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Sarnath guided tour",
+        "detail": "",
+        "price": 500,
+        "included": false,
+        "removable": true
+      },
+      {
+        "name": "Rudrabhishek puja booking help",
+        "detail": "",
+        "price": 1100,
+        "included": false,
+        "removable": true
+      }
+    ]
   },
   {
     "title": "Kabini wildlife weekend",
@@ -439,27 +1996,954 @@
     "region": "Karnataka",
     "place_code": "mysuru",
     "category": "wildlife",
-    "travel_types": ["family", "couple"],
-    "price": 9500,
+    "travel_types": [
+      "family",
+      "couple"
+    ],
+    "price": 7500,
     "duration_days": 3,
     "nights": 2,
     "start_city": "Bengaluru",
     "best_season": "October to May",
     "photo_title": "Kabini River",
     "summary": "Jungle safaris in Nagarhole by jeep and boat, where elephants gather along the Kabini backwaters in summer.",
-    "highlights": ["Jeep safari in Nagarhole", "Boat safari on the Kabini", "Elephants, gaur and, with luck, a tiger or leopard"],
+    "highlights": [
+      "Jeep safari in Nagarhole",
+      "Boat safari on the Kabini",
+      "Elephants, gaur and, with luck, a tiger or leopard"
+    ],
     "itinerary": [
-      {"day": 1, "title": "Bengaluru to Kabini", "detail": "Check in by lunch; afternoon jeep safari."},
-      {"day": 2, "title": "Safaris", "detail": "Morning boat safari, evening jeep safari."},
-      {"day": 3, "title": "Back to Bengaluru", "detail": "Nature walk, then drive back."}
+      {
+        "day": 1,
+        "title": "Bengaluru to Kabini",
+        "detail": "Check in by lunch; afternoon jeep safari."
+      },
+      {
+        "day": 2,
+        "title": "Safaris",
+        "detail": "Morning boat safari, evening jeep safari."
+      },
+      {
+        "day": 3,
+        "title": "Back to Bengaluru",
+        "detail": "Nature walk, then drive back."
+      }
     ],
     "inclusions": {
-      "stay": ["2 nights at a jungle lodge"],
-      "transport": ["Shared car from Bengaluru and back"],
-      "meals": ["All meals"],
-      "activities": ["Two jeep safaris", "One boat safari"]
+      "stay": [
+        "2 nights at a jungle lodge"
+      ],
+      "transport": [
+        "Shared car from Bengaluru and back"
+      ],
+      "meals": [
+        "All meals"
+      ],
+      "activities": [
+        "Two jeep safaris",
+        "One boat safari"
+      ]
     },
-    "exclusions": ["Camera fees", "Personal expenses"],
-    "agency_name": "Sample listing (typical price)"
+    "exclusions": [
+      "Camera fees",
+      "Personal expenses"
+    ],
+    "agency_name": "Sample listing (typical price)",
+    "starting_points": [
+      {
+        "label": "From Bengaluru",
+        "from_city": "Bengaluru",
+        "price": 9500,
+        "includes": "Shared car from Bengaluru and back",
+        "pickup": "Mysuru Road metro station, Bengaluru, 7:00 am on day 1",
+        "drop": "Mysuru Road metro station by evening on the last day"
+      },
+      {
+        "label": "Join at the lodge",
+        "from_city": "Kabini",
+        "price": 7500,
+        "includes": "Reach the Kabini lodge on your own",
+        "pickup": "Jungle lodge at Kabini, noon on day 1",
+        "drop": "Jungle lodge at Kabini, after breakfast on the last day"
+      }
+    ],
+    "group_discounts": [
+      {
+        "min_people": 4,
+        "percent": 5
+      },
+      {
+        "min_people": 6,
+        "percent": 10
+      }
+    ],
+    "features": [
+      {
+        "name": "Jungle lodge, all meals",
+        "detail": "",
+        "price": 0,
+        "included": true,
+        "removable": false
+      },
+      {
+        "name": "Jeep safaris (two)",
+        "detail": "",
+        "price": 2400,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Boat safari",
+        "detail": "",
+        "price": 1200,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Coracle ride on the Kabini",
+        "detail": "",
+        "price": 400,
+        "included": false,
+        "removable": true
+      }
+    ]
+  },
+  {
+    "title": "Leh Ladakh road trip",
+    "destination": "Leh, Nubra Valley, Pangong Lake",
+    "region": "Ladakh",
+    "place_code": "IXL",
+    "category": "hills",
+    "travel_types": [
+      "friends",
+      "couple",
+      "group"
+    ],
+    "price": 21000,
+    "duration_days": 6,
+    "nights": 5,
+    "start_city": "Leh",
+    "best_season": "May to September",
+    "photo_title": "Pangong Tso",
+    "summary": "Six days in Ladakh: Leh's monasteries, the Khardung La pass, camel rides in the Nubra dunes and a night by Pangong Lake.",
+    "highlights": [
+      "Khardung La pass",
+      "Double-humped camels at Hunder",
+      "Sunrise at Pangong Lake",
+      "Thiksey and Hemis monasteries"
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Arrive in Leh",
+        "detail": "Rest the whole day to get used to the altitude."
+      },
+      {
+        "day": 2,
+        "title": "Leh sightseeing",
+        "detail": "Shanti Stupa, Leh Palace, Hall of Fame, Magnetic Hill."
+      },
+      {
+        "day": 3,
+        "title": "Leh to Nubra",
+        "detail": "Over Khardung La to Diskit and Hunder; camp in the valley."
+      },
+      {
+        "day": 4,
+        "title": "Nubra to Pangong",
+        "detail": "Via Shyok; night in a lakeside camp."
+      },
+      {
+        "day": 5,
+        "title": "Pangong to Leh",
+        "detail": "Over Chang La, with stops at Thiksey and Shey."
+      },
+      {
+        "day": 6,
+        "title": "Departure",
+        "detail": "Drop at Leh airport."
+      }
+    ],
+    "inclusions": {
+      "stay": [
+        "3 nights hotel in Leh",
+        "1 night camp in Nubra",
+        "1 night camp at Pangong"
+      ],
+      "transport": [
+        "SUV for all sightseeing"
+      ],
+      "meals": [
+        "Breakfast and dinner"
+      ],
+      "activities": [
+        "Inner line permits",
+        "Oxygen cylinder in the car"
+      ]
+    },
+    "exclusions": [
+      "Camel ride and ATV",
+      "Lunch",
+      "Monastery entry fees"
+    ],
+    "extra_costs": "Ladakh environment and wildlife fees are paid with the permit.",
+    "agency_name": "Sample listing (typical price)",
+    "starting_points": [
+      {
+        "label": "Join at Leh",
+        "from_city": "Leh",
+        "price": 21000,
+        "includes": "Reach Leh on your own",
+        "pickup": "Leh (Kushok Bakula Rimpochee) airport, any time on day 1",
+        "drop": "Leh airport, morning of the last day"
+      },
+      {
+        "label": "All inclusive from Delhi",
+        "from_city": "Delhi",
+        "price": 31000,
+        "includes": "Return flights Delhi to Leh",
+        "pickup": "Leh airport on arrival",
+        "drop": "Leh airport for your flight home"
+      },
+      {
+        "label": "All inclusive from Bengaluru",
+        "from_city": "Bengaluru",
+        "price": 39000,
+        "includes": "Return flights Bengaluru to Leh (one stop)",
+        "pickup": "Leh airport on arrival",
+        "drop": "Leh airport for your flight home"
+      }
+    ],
+    "group_discounts": [
+      {
+        "min_people": 4,
+        "percent": 8
+      },
+      {
+        "min_people": 8,
+        "percent": 12
+      },
+      {
+        "min_people": 12,
+        "percent": 15
+      }
+    ],
+    "features": [
+      {
+        "name": "Hotels and camps",
+        "detail": "",
+        "price": 0,
+        "included": true,
+        "removable": false
+      },
+      {
+        "name": "SUV for sightseeing",
+        "detail": "",
+        "price": 0,
+        "included": true,
+        "removable": false
+      },
+      {
+        "name": "Night at a Pangong lakeside camp",
+        "detail": "Removed: back to Leh the same day",
+        "price": 1500,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Camel ride at Hunder",
+        "detail": "",
+        "price": 600,
+        "included": false,
+        "removable": true
+      },
+      {
+        "name": "ATV ride in the Nubra dunes",
+        "detail": "",
+        "price": 1500,
+        "included": false,
+        "removable": true
+      },
+      {
+        "name": "River rafting on the Zanskar",
+        "detail": "",
+        "price": 2000,
+        "included": false,
+        "removable": true
+      }
+    ]
+  },
+  {
+    "title": "Ladakh bike trip for friends",
+    "destination": "Leh, Nubra Valley, Pangong Lake, Hanle",
+    "region": "Ladakh",
+    "place_code": "IXL",
+    "category": "adventure",
+    "travel_types": [
+      "friends",
+      "group"
+    ],
+    "price": 28500,
+    "duration_days": 8,
+    "nights": 7,
+    "start_city": "Leh",
+    "best_season": "June to September",
+    "photo_title": "Khardung La",
+    "summary": "Ride Royal Enfields across Ladakh with your gang: Khardung La, Nubra, Pangong and the dark skies of Hanle, with a backup vehicle and mechanic.",
+    "highlights": [
+      "Royal Enfield Himalayan for each rider",
+      "Backup vehicle carries luggage",
+      "Night sky at Hanle",
+      "Road captain and mechanic"
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Arrive in Leh",
+        "detail": "Rest and acclimatise."
+      },
+      {
+        "day": 2,
+        "title": "Leh local ride",
+        "detail": "Test ride to Sham valley; bike briefing."
+      },
+      {
+        "day": 3,
+        "title": "Leh to Nubra",
+        "detail": "Over Khardung La."
+      },
+      {
+        "day": 4,
+        "title": "Nubra to Pangong",
+        "detail": "Via the Shyok river road."
+      },
+      {
+        "day": 5,
+        "title": "Pangong to Hanle",
+        "detail": "Along the Changthang plateau."
+      },
+      {
+        "day": 6,
+        "title": "Hanle to Leh",
+        "detail": "Long ride back via Chumathang hot springs."
+      },
+      {
+        "day": 7,
+        "title": "Leh free day",
+        "detail": "Markets and cafes; return the bikes."
+      },
+      {
+        "day": 8,
+        "title": "Departure",
+        "detail": "Drop at Leh airport."
+      }
+    ],
+    "inclusions": {
+      "stay": [
+        "7 nights in hotels and camps, twin sharing"
+      ],
+      "transport": [
+        "Royal Enfield per rider with fuel",
+        "Backup vehicle"
+      ],
+      "meals": [
+        "Breakfast and dinner"
+      ],
+      "activities": [
+        "Permits",
+        "Mechanic and road captain"
+      ]
+    },
+    "exclusions": [
+      "Riding gear",
+      "Bike damage",
+      "Lunch"
+    ],
+    "extra_costs": "A pillion pays about Rs 6,000 less than a rider. Riders need a valid two-wheeler licence.",
+    "agency_name": "Sample listing (typical price)",
+    "starting_points": [
+      {
+        "label": "Join at Leh",
+        "from_city": "Leh",
+        "price": 28500,
+        "includes": "Reach Leh on your own",
+        "pickup": "Leh airport, any time on day 1",
+        "drop": "Leh airport on the last day"
+      },
+      {
+        "label": "All inclusive from Bengaluru",
+        "from_city": "Bengaluru",
+        "price": 46500,
+        "includes": "Return flights Bengaluru to Leh (one stop)",
+        "pickup": "Leh airport on arrival",
+        "drop": "Leh airport for your flight home"
+      }
+    ],
+    "group_discounts": [
+      {
+        "min_people": 4,
+        "percent": 8
+      },
+      {
+        "min_people": 8,
+        "percent": 12
+      },
+      {
+        "min_people": 12,
+        "percent": 15
+      }
+    ],
+    "features": [
+      {
+        "name": "Royal Enfield with fuel",
+        "detail": "",
+        "price": 0,
+        "included": true,
+        "removable": false
+      },
+      {
+        "name": "Backup vehicle for luggage",
+        "detail": "",
+        "price": 0,
+        "included": true,
+        "removable": false
+      },
+      {
+        "name": "Hanle night (stargazing)",
+        "detail": "Removed: one more night in Leh",
+        "price": 2500,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Riding gear on hire (jacket, gloves, knee guards)",
+        "detail": "",
+        "price": 2000,
+        "included": false,
+        "removable": true
+      },
+      {
+        "name": "Bike damage cover",
+        "detail": "",
+        "price": 1500,
+        "included": false,
+        "removable": true
+      }
+    ]
+  },
+  {
+    "title": "Chikkamagaluru coffee estate weekend",
+    "destination": "Chikkamagaluru, Mullayanagiri",
+    "region": "Karnataka",
+    "place_code": null,
+    "category": "weekend",
+    "travel_types": [
+      "friends",
+      "group",
+      "family"
+    ],
+    "price": 3499,
+    "duration_days": 2,
+    "nights": 1,
+    "start_city": "Bengaluru",
+    "best_season": "September to March",
+    "photo_title": "Mullayanagiri",
+    "summary": "A friends' weekend at a coffee estate stay: sunrise at Mullayanagiri, Karnataka's highest peak, a plantation walk and a bonfire night.",
+    "highlights": [
+      "Sunrise at Mullayanagiri",
+      "Coffee plantation walk",
+      "Bonfire and barbecue night",
+      "Jhari waterfalls by jeep"
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Bengaluru to the estate",
+        "detail": "Leave at 6 am, Hirekolale lake, check in, plantation walk, bonfire."
+      },
+      {
+        "day": 2,
+        "title": "Mullayanagiri and back",
+        "detail": "Sunrise at the peak, Jhari falls, drive back to Bengaluru."
+      }
+    ],
+    "inclusions": {
+      "stay": [
+        "1 night in a coffee estate homestay, shared rooms"
+      ],
+      "transport": [
+        "Tempo Traveller from Bengaluru and back",
+        "Jeep to Jhari falls"
+      ],
+      "meals": [
+        "Lunch, dinner and breakfast"
+      ],
+      "activities": [
+        "Bonfire",
+        "Plantation walk"
+      ]
+    },
+    "exclusions": [
+      "Personal expenses"
+    ],
+    "agency_name": "Sample listing (typical price)",
+    "starting_points": [
+      {
+        "label": "From Bengaluru",
+        "from_city": "Bengaluru",
+        "price": 5499,
+        "includes": "Tempo Traveller from Bengaluru and back",
+        "pickup": "Hebbal flyover, Bengaluru, 6:00 am Saturday",
+        "drop": "Hebbal flyover, Bengaluru, about 10:00 pm Sunday"
+      },
+      {
+        "label": "Join at the estate",
+        "from_city": "Chikkamagaluru",
+        "price": 3499,
+        "includes": "Reach Chikkamagaluru on your own",
+        "pickup": "Chikkamagaluru bus stand, 11:00 am Saturday",
+        "drop": "Chikkamagaluru bus stand, 3:00 pm Sunday"
+      }
+    ],
+    "group_discounts": [
+      {
+        "min_people": 4,
+        "percent": 8
+      },
+      {
+        "min_people": 8,
+        "percent": 12
+      },
+      {
+        "min_people": 12,
+        "percent": 15
+      }
+    ],
+    "features": [
+      {
+        "name": "Homestay with all meals",
+        "detail": "",
+        "price": 0,
+        "included": true,
+        "removable": false
+      },
+      {
+        "name": "Jeep to Jhari falls",
+        "detail": "",
+        "price": 500,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Bonfire and barbecue",
+        "detail": "",
+        "price": 400,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Coffee tasting session",
+        "detail": "",
+        "price": 300,
+        "included": false,
+        "removable": true
+      }
+    ]
+  },
+  {
+    "title": "Pondicherry friends getaway",
+    "destination": "Puducherry, Auroville",
+    "region": "Puducherry",
+    "place_code": null,
+    "category": "beach",
+    "travel_types": [
+      "friends",
+      "couple"
+    ],
+    "price": 5499,
+    "duration_days": 3,
+    "nights": 2,
+    "start_city": "Chennai",
+    "best_season": "October to March",
+    "photo_title": "Promenade Beach",
+    "summary": "French Quarter cafes, Auroville, Paradise beach by boat and a surfing lesson, with a stay in White Town.",
+    "highlights": [
+      "Cycle tour of the French Quarter",
+      "Boat to Paradise beach",
+      "Auroville and the Matrimandir viewpoint",
+      "Beginner surf lesson"
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "Arrive in Pondicherry",
+        "detail": "Check in; Promenade beach in the evening."
+      },
+      {
+        "day": 2,
+        "title": "Beaches and surfing",
+        "detail": "Surf lesson, boat to Paradise beach, White Town cafes."
+      },
+      {
+        "day": 3,
+        "title": "Auroville and departure",
+        "detail": "Auroville visitor centre, then drop."
+      }
+    ],
+    "inclusions": {
+      "stay": [
+        "2 nights in a White Town guest house, triple sharing"
+      ],
+      "transport": [
+        "Pickup and drop",
+        "Scooters for day 2"
+      ],
+      "meals": [
+        "Breakfast"
+      ],
+      "activities": [
+        "Surf lesson",
+        "Paradise beach boat"
+      ]
+    },
+    "exclusions": [
+      "Lunch and dinner",
+      "Fuel for scooters"
+    ],
+    "agency_name": "Sample listing (typical price)",
+    "starting_points": [
+      {
+        "label": "From Chennai",
+        "from_city": "Chennai",
+        "price": 6999,
+        "includes": "AC car Chennai to Pondicherry and back",
+        "pickup": "Chennai Central or Chennai airport, 7:00 am on day 1",
+        "drop": "Chennai Central or Chennai airport by 7:00 pm on the last day"
+      },
+      {
+        "label": "From Bengaluru",
+        "from_city": "Bengaluru",
+        "price": 7999,
+        "includes": "AC sleeper bus Bengaluru to Pondicherry and back",
+        "pickup": "Madiwala, Bengaluru, 10:00 pm the night before day 1",
+        "drop": "Madiwala, Bengaluru, early morning after the last day"
+      },
+      {
+        "label": "Join in Pondicherry",
+        "from_city": "Puducherry",
+        "price": 5499,
+        "includes": "Reach Pondicherry on your own",
+        "pickup": "Puducherry bus stand or station, 10:00 am on day 1",
+        "drop": "Puducherry bus stand on the last day"
+      }
+    ],
+    "group_discounts": [
+      {
+        "min_people": 4,
+        "percent": 8
+      },
+      {
+        "min_people": 8,
+        "percent": 12
+      },
+      {
+        "min_people": 12,
+        "percent": 15
+      }
+    ],
+    "features": [
+      {
+        "name": "White Town guest house",
+        "detail": "",
+        "price": 0,
+        "included": true,
+        "removable": false
+      },
+      {
+        "name": "Surf lesson",
+        "detail": "",
+        "price": 1500,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Boat to Paradise beach",
+        "detail": "",
+        "price": 400,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Scooter for a day",
+        "detail": "",
+        "price": 400,
+        "included": true,
+        "removable": true
+      },
+      {
+        "name": "Scuba diving try dive",
+        "detail": "",
+        "price": 6000,
+        "included": false,
+        "removable": true
+      },
+      {
+        "name": "Auroville cycling tour",
+        "detail": "",
+        "price": 500,
+        "included": false,
+        "removable": true
+      }
+    ]
+  },
+  {
+    "title": "Holy Kaashi with Ayodhya Darshan (by air, ex Kochi)",
+    "destination": "Varanasi, Ayodhya",
+    "region": "Uttar Pradesh",
+    "place_code": "varanasi",
+    "category": "pilgrimage",
+    "travel_types": [
+      "family",
+      "group"
+    ],
+    "price": 34250,
+    "duration_days": 5,
+    "nights": 4,
+    "start_city": "Kochi",
+    "best_season": "October to March",
+    "photo_title": "Kashi Vishwanath Temple",
+    "summary": "IRCTC Tourism's flight package from Kochi to Varanasi and Ayodhya: Kashi Vishwanath, the Ganga aarti and the Ram Mandir.",
+    "highlights": [
+      "Kashi Vishwanath temple",
+      "Ganga aarti in Varanasi",
+      "Ram Mandir, Ayodhya"
+    ],
+    "itinerary": [],
+    "inclusions": {
+      "stay": [],
+      "transport": [
+        "Return flights from Kochi (as listed by IRCTC)"
+      ],
+      "meals": [],
+      "activities": []
+    },
+    "exclusions": [],
+    "extra_costs": "Check the operator's page for dates, room-sharing prices and what's included.",
+    "agency_name": "IRCTC Tourism (Indian Railway Catering and Tourism Corporation)",
+    "agency_phone": "8287931970",
+    "agency_contact": "IRCTC South Zone, Chennai: +91-8287931973",
+    "agency_url": "https://www.irctctourism.com",
+    "agency_email": null,
+    "source_url": "https://www.tripozo.com/holiday/SEA09/Holy-Kaashi-With-Ayodhya-Darshan-Ex-Kochi",
+    "starting_points": [
+      {
+        "label": "Flight group from Kochi",
+        "from_city": "Kochi",
+        "price": 34250,
+        "includes": "Return flights from Kochi with the group",
+        "pickup": "Kochi airport, with the tour group",
+        "drop": "Kochi airport at the end of the tour"
+      }
+    ],
+    "group_discounts": [],
+    "source_checked": "2026-12-04"
+  },
+  {
+    "title": "Ayodhya-Kashi Punya Kshetra Yatra (Bharat Gaurav train)",
+    "destination": "Varanasi, Ayodhya, Prayagraj, Puri, Gaya",
+    "region": "Uttar Pradesh, Bihar and Odisha",
+    "place_code": "varanasi",
+    "category": "pilgrimage",
+    "travel_types": [
+      "family",
+      "group"
+    ],
+    "price": 19990,
+    "duration_days": 10,
+    "nights": 9,
+    "start_city": "Secunderabad",
+    "best_season": "October to March",
+    "photo_title": "Dashashwamedh Ghat",
+    "summary": "IRCTC's Bharat Gaurav tourist train to six pilgrimage and heritage places, including Kashi, Ayodhya, Prayagraj, Puri and Gaya. Price depends on the train class.",
+    "highlights": [
+      "Kashi Vishwanath, Varanasi",
+      "Ram Mandir, Ayodhya",
+      "Triveni Sangam, Prayagraj",
+      "Jagannath temple, Puri",
+      "Gaya"
+    ],
+    "itinerary": [],
+    "inclusions": {
+      "stay": [],
+      "transport": [
+        "Bharat Gaurav tourist train"
+      ],
+      "meals": [],
+      "activities": []
+    },
+    "exclusions": [],
+    "extra_costs": "Economy (sleeper) Rs 19,990, Standard (3AC) Rs 32,800, Comfort (2AC) Rs 43,250 per person, as reported.",
+    "agency_name": "IRCTC Tourism (Indian Railway Catering and Tourism Corporation)",
+    "agency_phone": "9701360701",
+    "agency_contact": "IRCTC South Central Zone office: 040-27702407",
+    "agency_email": "tourismscz@irctc.com",
+    "agency_url": "https://www.irctctourism.com",
+    "source_url": "https://www.irctctourism.com/ayodhya-tourism",
+    "starting_points": [
+      {
+        "label": "Economy (sleeper class)",
+        "from_city": "Secunderabad",
+        "price": 19990,
+        "includes": "Sleeper-class berth on the tourist train",
+        "pickup": "Board at Secunderabad or a listed station on the route",
+        "drop": "Back at your boarding station"
+      },
+      {
+        "label": "Standard (3AC)",
+        "from_city": "Secunderabad",
+        "price": 32800,
+        "includes": "3AC berth on the tourist train",
+        "pickup": "Board at Secunderabad or a listed station on the route",
+        "drop": "Back at your boarding station"
+      },
+      {
+        "label": "Comfort (2AC)",
+        "from_city": "Secunderabad",
+        "price": 43250,
+        "includes": "2AC berth on the tourist train",
+        "pickup": "Board at Secunderabad or a listed station on the route",
+        "drop": "Back at your boarding station"
+      }
+    ],
+    "group_discounts": [],
+    "source_checked": "2026-12-04"
+  },
+  {
+    "title": "Bali holiday (by air, ex Bengaluru)",
+    "destination": "Bali",
+    "region": "Indonesia",
+    "place_code": "DPS",
+    "category": "beach",
+    "travel_types": [
+      "couple",
+      "family",
+      "friends"
+    ],
+    "price": 102100,
+    "duration_days": 7,
+    "nights": 6,
+    "start_city": "Bengaluru",
+    "best_season": "April to October",
+    "photo_title": "Bali",
+    "summary": "IRCTC Tourism's seven-day Bali tour with flights from Bengaluru.",
+    "highlights": [
+      "Ubud",
+      "Kintamani volcano view",
+      "Bali beaches and temples"
+    ],
+    "itinerary": [],
+    "inclusions": {
+      "stay": [],
+      "transport": [
+        "Return flights from Bengaluru (as listed by IRCTC)"
+      ],
+      "meals": [],
+      "activities": []
+    },
+    "exclusions": [
+      "Indonesia visa on arrival (about Rs 2,600)",
+      "Bali tourism levy (about Rs 780)"
+    ],
+    "extra_costs": "Visa and tourism levy amounts are as reported for IRCTC's Bali tours; check the operator's page.",
+    "agency_name": "IRCTC Tourism (Indian Railway Catering and Tourism Corporation)",
+    "agency_phone": "8595931290",
+    "agency_contact": "IRCTC Regional Office Bengaluru: 080-43023088, 8595931291; Rajajinagar, Bengaluru 560010",
+    "agency_url": "https://www.irctctourism.com",
+    "agency_email": null,
+    "source_url": "https://curlytales.com/india/trending/irctc-launches-day-bali-tour-starting-at-check-dates-itinerary/",
+    "starting_points": [
+      {
+        "label": "Flight group from Bengaluru",
+        "from_city": "Bengaluru",
+        "price": 102100,
+        "includes": "Return flights from Bengaluru with the group",
+        "pickup": "Bengaluru (Kempegowda) airport, with the tour group",
+        "drop": "Bengaluru airport at the end of the tour"
+      }
+    ],
+    "group_discounts": [],
+    "source_checked": "2026-12-04"
+  },
+  {
+    "title": "Munnar and Thekkady rail tour (ex Bengaluru)",
+    "destination": "Munnar, Thekkady",
+    "region": "Kerala",
+    "place_code": "munnar",
+    "category": "hills",
+    "travel_types": [
+      "family",
+      "couple",
+      "friends"
+    ],
+    "price": 7510,
+    "duration_days": 6,
+    "nights": 5,
+    "start_city": "Bengaluru",
+    "best_season": "September to March",
+    "photo_title": "Munnar",
+    "summary": "IRCTC Tourism's train package from Bengaluru to Ernakulam, then two nights in Munnar's tea hills and one in Thekkady.",
+    "highlights": [
+      "Munnar tea gardens",
+      "Periyar, Thekkady",
+      "Overnight trains both ways"
+    ],
+    "itinerary": [],
+    "inclusions": {
+      "stay": [
+        "2 nights Munnar, 1 night Thekkady"
+      ],
+      "transport": [
+        "Train Bengaluru to Ernakulam and back",
+        "Road transfers"
+      ],
+      "meals": [],
+      "activities": []
+    },
+    "exclusions": [],
+    "extra_costs": "From Rs 7,510 per person when three share a room; Rs 10,040 sharing two; Rs 13,780 alone (as listed).",
+    "agency_name": "IRCTC Tourism (Indian Railway Catering and Tourism Corporation)",
+    "agency_phone": "8595931290",
+    "agency_contact": "IRCTC Regional Office Bengaluru: 080-43023088, 8595931291; Rajajinagar, Bengaluru 560010",
+    "agency_url": "https://www.irctctourism.com",
+    "agency_email": null,
+    "source_url": "https://www.tripozo.com/holiday/SBR005/Munnar-Thekkady-Rail-Tour-Package-Ex-Bengaluru",
+    "starting_points": [
+      {
+        "label": "Three sharing a room",
+        "from_city": "Bengaluru",
+        "price": 7510,
+        "includes": "Train from Bengaluru",
+        "pickup": "Bengaluru railway station, with the group",
+        "drop": "Bengaluru railway station at the end"
+      },
+      {
+        "label": "Two sharing a room",
+        "from_city": "Bengaluru",
+        "price": 10040,
+        "includes": "Train from Bengaluru",
+        "pickup": "Bengaluru railway station, with the group",
+        "drop": "Bengaluru railway station at the end"
+      },
+      {
+        "label": "Single room",
+        "from_city": "Bengaluru",
+        "price": 13780,
+        "includes": "Train from Bengaluru",
+        "pickup": "Bengaluru railway station, with the group",
+        "drop": "Bengaluru railway station at the end"
+      }
+    ],
+    "group_discounts": [],
+    "source_checked": "2026-12-04"
   }
 ]

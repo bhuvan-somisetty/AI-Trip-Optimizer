@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.routers import (
     airports, audit, auth, dashboard, discover, explore, journeys, notifications, packages, preferences, saved, settings,
-    travelers, trips,
+    travelers, trips, weekend,
 )
 
 app = FastAPI(title="AI Trip Optimizer API")
@@ -34,6 +34,7 @@ app.include_router(preferences.router)
 app.include_router(saved.router)
 app.include_router(packages.router)
 app.include_router(notifications.router)
+app.include_router(weekend.router)
 
 
 @app.get("/health")

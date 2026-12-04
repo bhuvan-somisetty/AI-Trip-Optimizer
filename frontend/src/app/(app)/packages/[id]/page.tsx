@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, BedDouble, Bus, CalendarDays, Check, Clock, ExternalLink, Info, Loader2, MapPin, MapPinned, Phone, Send, Sparkles, Ticket, Users, Utensils, X } from "lucide-react";
+import { ArrowLeft, BedDouble, Bus, CalendarDays, Check, Info, Loader2, MapPin, MapPinned, Navigation, Sparkles, Ticket, Utensils, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,7 +13,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/fields";
 import { EmptyState } from "@/components/app/common";
 import { SaveButton } from "@/components/app/save-button";
-import { PackagePhoto, categoryLabel, durationLabel, savedPackage, travelTypeLabel } from "@/components/packages/package-card";
+import { PackagePhoto, categoryLabel, travelTypeLabel } from "@/components/packages/package-card";
+import { BookingPanel } from "@/components/packages/booking-panel";
 import * as api from "@/lib/api";
 import type { TravelPackage } from "@/lib/api";
 import { formatInr, toIsoDate } from "@/lib/format";
@@ -27,7 +28,6 @@ export default function PackagePage() {
   const s = useStore();
   const token = s.session?.mode === "api" ? s.session.token : undefined;
   const [result, setResult] = useState<{ id: string; p?: TravelPackage; error?: string }>();
-  const [enquiring, setEnquiring] = useState(false);
 
   useEffect(() => {
     if (!token || !id) return;
@@ -66,6 +66,7 @@ export default function PackagePage() {
   }
   const p = result.p;
   const included: { label: string; icon: typeof BedDouble; items: string[] }[] = [
+    { label: "Activities you can change", icon: Ticket, items: p.features.filter((f) => f.included).map((f) => f.name) },
     { label: "Stay", icon: BedDouble, items: p.inclusions.stay },
     { label: "Transport", icon: Bus, items: p.inclusions.transport },
     { label: "Meals", icon: Utensils, items: p.inclusions.meals },
@@ -99,6 +100,39 @@ export default function PackagePage() {
             </p>
             <p className="max-w-3xl text-sm">{p.summary}</p>
           </div>
+
+          {p.starting_points.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <Navigation className="size-4 text-primary" />
+                  Where you join and leave
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {p.start_city && <p className="text-sm text-muted-foreground">The tour itself starts in {p.start_city}{p.best_season ? `. Best time: ${p.best_season}` : ""}.</p>}
+                <div className="grid gap-3 md:grid-cols-2">
+                  {p.starting_points.map((sp) => (
+                    <div key={sp.label} className="space-y-1.5 rounded-xl border p-3 text-sm">
+                      <p className="flex justify-between gap-2 font-medium">
+                        {sp.label}
+                        <span className="tabular-nums">{formatInr(sp.price)}</span>
+                      </p>
+                      {sp.includes && <p className="text-xs text-muted-foreground">{sp.includes}</p>}
+                      <p className="flex gap-1.5 text-xs">
+                        <span className="w-12 shrink-0 font-semibold text-emerald-700 dark:text-success">Pickup</span>
+                        {sp.pickup}
+                      </p>
+                      <p className="flex gap-1.5 text-xs">
+                        <span className="w-12 shrink-0 font-semibold text-primary">Drop</span>
+                        {sp.drop}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           {p.highlights.length > 0 && (
             <Card>
@@ -142,6 +176,16 @@ export default function PackagePage() {
                 </ol>
               </CardContent>
             </Card>
+          )}
+
+          {p.itinerary.length === 0 && p.source_url && (
+            <p className="rounded-xl border p-3 text-sm">
+              The day-by-day plan, dates and room-sharing prices are on the operator&apos;s page:{" "}
+              <a href={p.source_url} target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline">
+                open the listing
+              </a>
+              .
+            </p>
           )}
 
           <div className="grid gap-4 md:grid-cols-2">
@@ -195,153 +239,16 @@ export default function PackagePage() {
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
-          <Card>
-            <CardContent className="space-y-4">
-              <div>
-                <p className="text-3xl font-semibold tabular-nums">{formatInr(p.price)}</p>
-                <p className="text-xs text-muted-foreground">per person{p.is_sample ? ", typical market price" : ""}</p>
-              </div>
-              <dl className="space-y-2 text-sm">
-                <Row icon={Clock} label="Length" value={durationLabel(p)} />
-                {p.start_city && <Row icon={MapPin} label="Starts from" value={p.start_city} />}
-                {p.best_season && <Row icon={CalendarDays} label="Best time" value={p.best_season} />}
-              </dl>
-              <div className="flex gap-2">
-                <Button className="flex-1" size="lg" onClick={() => setEnquiring(true)} disabled={p.status !== "APPROVED"}>
-                  <Send />
-                  Send enquiry
-                </Button>
-                <SaveButton item={savedPackage(p)} className="h-9" />
-              </div>
-              {p.place_code && (
-                <Link href={`/destinations/${p.place_code}`} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full")}>
-                  <MapPinned />
-                  More about {p.destination.split(",")[0]}
-                </Link>
-              )}
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="space-y-2 text-sm">
-              <p className="text-xs font-semibold text-muted-foreground">Offered by</p>
-              <p className="font-medium">{p.agency_name}</p>
-              {p.agency_contact && (
-                <p className="flex items-center gap-1.5 text-muted-foreground">
-                  <Phone className="size-3.5" />
-                  {p.agency_contact}
-                </p>
-              )}
-              {p.agency_url && (
-                <a href={p.agency_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
-                  Agency website
-                  <ExternalLink className="size-3.5" />
-                </a>
-              )}
-              {p.is_sample && (
-                <p className="rounded-lg bg-muted p-2.5 text-xs text-muted-foreground">
-                  A sample listing with a typical price for this trip, not a live offer. Your enquiry reaches the AI Trip Optimizer team, who match you with an agency.
-                </p>
-              )}
-            </CardContent>
-          </Card>
+          <BookingPanel p={p} token={token} name={s.session?.name ?? ""} email={s.session?.email ?? ""} />
+          {p.place_code && (
+            <Link href={`/destinations/${p.place_code}`} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "w-full")}>
+              <MapPinned />
+              More about {p.destination.split(",")[0]}
+            </Link>
+          )}
         </aside>
       </div>
 
-      <EnquiryDialog open={enquiring} onOpenChange={setEnquiring} p={p} token={token} name={s.session?.name ?? ""} email={s.session?.email ?? ""} />
     </div>
-  );
-}
-
-function Row({ icon: Icon, label, value }: { icon: typeof Clock; label: string; value: string }) {
-  return (
-    <div className="flex items-start gap-2">
-      <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-      <dt className="sr-only">{label}</dt>
-      <dd>
-        <span className="text-xs text-muted-foreground">{label}</span>
-        <span className="block">{value}</span>
-      </dd>
-    </div>
-  );
-}
-
-function EnquiryDialog({ open, onOpenChange, p, token, name, email }: { open: boolean; onOpenChange: (v: boolean) => void; p: TravelPackage; token: string; name: string; email: string }) {
-  const [form, setForm] = useState({ name, phone: "", email, travel_date: "", travellers: 2, message: "" });
-  const [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const up = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }));
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setSending(true);
-    setError(null);
-    try {
-      await api.sendEnquiry(token, p.id, {
-        name: form.name.trim(),
-        phone: form.phone.trim(),
-        email: form.email.trim(),
-        travel_date: form.travel_date || null,
-        travellers: form.travellers,
-        message: form.message.trim() || null,
-      });
-      toast("Enquiry sent", { description: `About ${p.title}. You'll be contacted on ${form.phone.trim()}.` });
-      onOpenChange(false);
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setSending(false);
-    }
-  }
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Enquire about {p.title}</DialogTitle>
-          <DialogDescription>Share how to reach you and when you want to go. Nothing is booked or paid here.</DialogDescription>
-        </DialogHeader>
-        <form id="enquiry" onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
-          <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="eq-name">Name</Label>
-            <Input id="eq-name" value={form.name} onChange={(e) => up({ name: e.target.value })} required maxLength={100} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="eq-phone">Phone</Label>
-            <Input id="eq-phone" type="tel" value={form.phone} onChange={(e) => up({ phone: e.target.value })} required placeholder="+91 98765 43210" pattern="\+?[0-9 \-]{7,20}" />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="eq-email">Email</Label>
-            <Input id="eq-email" type="email" value={form.email} onChange={(e) => up({ email: e.target.value })} required />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="eq-date">Travel date (optional)</Label>
-            <Input id="eq-date" type="date" min={toIsoDate(new Date())} value={form.travel_date} onChange={(e) => up({ travel_date: e.target.value })} />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="eq-people" className="flex items-center gap-1">
-              <Users className="size-3.5" />
-              Travellers
-            </Label>
-            <Input id="eq-people" type="number" min={1} max={50} value={form.travellers} onChange={(e) => up({ travellers: Math.min(50, Math.max(1, Number(e.target.value) || 1)) })} />
-          </div>
-          <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="eq-msg">Message (optional)</Label>
-            <Textarea id="eq-msg" value={form.message} onChange={(e) => up({ message: e.target.value })} maxLength={1000} placeholder="Anything the agency should know: food, age of travellers, pickup city…" />
-          </div>
-          {error && (
-            <p role="alert" className="text-sm text-destructive sm:col-span-2">
-              {error}
-            </p>
-          )}
-        </form>
-        <DialogFooter>
-          <DialogClose className={buttonVariants({ variant: "outline", size: "lg" })}>Cancel</DialogClose>
-          <Button type="submit" form="enquiry" size="lg" disabled={sending}>
-            {sending ? <Loader2 className="animate-spin" /> : <Send />}
-            Send enquiry
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   );
 }

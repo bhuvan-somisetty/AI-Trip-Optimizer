@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { GitCompareArrows, Luggage, Loader2, Search, Settings2, Sparkles, X } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { GitCompareArrows, Luggage, Loader2, Route, Search, Settings2, Sparkles, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -41,7 +41,9 @@ export default function PackagesPage() {
   const token = s.session?.mode === "api" ? s.session.token : undefined;
   const isAdmin = s.session?.role === "admin";
   const [text, setText] = useState("");
-  const [query, setQuery] = useState<PackageQuery>({ sort: "price_asc" });
+  const params = useSearchParams();
+  // ?category=weekend from the weekend planner's "Weekend packages" link.
+  const [query, setQuery] = useState<PackageQuery>(() => ({ sort: "price_asc", category: (params.get("category") ?? "") as PackageCategory | "" }));
   const [budget, setBudget] = useState("");
   const [days, setDays] = useState("");
   const [result, setResult] = useState<{ key: string; items?: TravelPackage[]; error?: string }>();
@@ -84,7 +86,7 @@ export default function PackagesPage() {
 
   const loading = result?.key !== key;
   const items = result?.key === key ? result.items : undefined;
-  const filtered = !!(query.q || query.category || query.travelType || budget || days);
+  const filtered = !!(query.q || query.category || query.travelType || query.fromCity || query.groupDeals || budget || days);
   const toggleCompare = (id: string) =>
     setCompare((c) => (c.includes(id) ? c.filter((x) => x !== id) : c.length >= MAX_COMPARE ? c : [...c, id]));
 
@@ -95,12 +97,18 @@ export default function PackagesPage() {
         title="Travel packages"
         description="Pilgrimages, beach holidays, hill stations and weekend treks in one place. Compare up to three side by side, save the ones you like, and send an enquiry."
         actions={
-          isAdmin && (
-            <Link href="/packages/manage" className={buttonVariants({ variant: "outline", size: "lg" })}>
-              <Settings2 />
-              Manage packages
+          <>
+            <Link href="/weekend" className={buttonVariants({ size: "lg" })}>
+              <Route />
+              Weekend planner
             </Link>
-          )
+            {isAdmin && (
+              <Link href="/packages/manage" className={buttonVariants({ variant: "outline", size: "lg" })}>
+                <Settings2 />
+                Manage packages
+              </Link>
+            )}
+          </>
         }
       />
 
@@ -144,6 +152,15 @@ export default function PackagesPage() {
             Search
           </Button>
         </form>
+        <div className="flex flex-wrap items-end gap-3">
+          <Filter label="I'm starting from" id="f-from">
+            <Input id="f-from" className="h-8 w-48" placeholder="e.g. Bengaluru" value={query.fromCity ?? ""} onChange={(e) => setQuery((q) => ({ ...q, fromCity: e.target.value }))} />
+          </Filter>
+          <label className="flex h-8 items-center gap-2 text-sm">
+            <input type="checkbox" className="accent-[var(--primary)]" checked={!!query.groupDeals} onChange={(e) => setQuery((q) => ({ ...q, groupDeals: e.target.checked }))} />
+            Group deals only (friends get a discount)
+          </label>
+        </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <Filter label="Kind of trip" id="f-cat">
             <NativeSelect id="f-cat" value={query.category ?? ""} onChange={(e) => setQuery((q) => ({ ...q, category: e.target.value as PackageCategory | "" }))}>

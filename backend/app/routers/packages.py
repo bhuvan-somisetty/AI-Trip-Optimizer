@@ -32,30 +32,38 @@ CATEGORY_LABEL = {
     "wildlife": "wildlife", "weekend": "weekend trips",
 }
 
-# Wikipedia titles already looked up in this process, so a missing photo isn't retried every request.
-_photo_tried: set[str] = set()
+# Packages whose photo was already looked up in this process, so a miss isn't retried every request.
+_photo_tried: set[uuid.UUID] = set()
+
+
+def _photo(title: str) -> str | None:
+    body = dishes._summary(title)
+    if not body:
+        return None
+    url = (body.get("originalimage") or body.get("thumbnail") or {}).get("source")
+    return url if url and url.startswith("https://") and len(url) <= 500 else None
+
+
+def _photo_for(p: TravelPackage) -> str | None:
+    # A page without a photo (a small peak, say) falls back to each destination, then the region.
+    places = [d.strip() for d in p.destination.split(",")]
+    for title in dict.fromkeys([p.photo_title, *places, p.region]):
+        if title and (url := _photo(title)):
+            return url
+    return None
 
 
 def fill_photos(session: Session, packages: list[TravelPackage]) -> None:
-    """Gives packages without an image their Wikipedia page's lead photo, once, and saves it."""
-    todo = [p for p in packages if not p.image_url and p.photo_title and p.photo_title not in _photo_tried]
+    """Gives packages without an image a Wikipedia lead photo, once, and saves it."""
+    todo = [p for p in packages if not p.image_url and p.id not in _photo_tried]
     if not todo:
         return
-
-    def lookup(title: str) -> str | None:
-        body = dishes._summary(title)
-        if not body:
-            return None
-        return (body.get("originalimage") or body.get("thumbnail") or {}).get("source")
-
-    titles = list({p.photo_title for p in todo})
     with ThreadPoolExecutor(max_workers=8) as pool:
-        found = dict(zip(titles, pool.map(lookup, titles)))
-    _photo_tried.update(titles)
+        found = list(pool.map(_photo_for, todo))
+    _photo_tried.update(p.id for p in todo)
     changed = False
-    for p in todo:
-        url = found.get(p.photo_title)
-        if url and url.startswith("https://") and len(url) <= 500:
+    for p, url in zip(todo, found):
+        if url:
             p.image_url = url
             session.add(p)
             changed = True
@@ -81,6 +89,8 @@ def list_packages(
     min_days: int | None = Query(None, ge=1),
     max_days: int | None = Query(None, ge=1),
     ids: str | None = Query(None, max_length=400, description="comma-separated ids, e.g. for compare"),
+    from_city: str | None = Query(None, max_length=60, description="packages you can start from this city"),
+    group_deals: bool = Query(False, description="only packages with a group discount"),
     sort: str = "price_asc",
     include_all: bool = Query(False, alias="all", description="admins: every status, not only approved"),
     user: User = Depends(get_current_user),
@@ -113,6 +123,12 @@ def list_packages(
         rows = [p for p in rows if all_words(words, f"{p.title} {p.destination} {p.region} {p.category} {p.start_city or ''}")]
     if travel_type:
         rows = [p for p in rows if travel_type in (p.travel_types or [])]
+    if from_city:
+        city = from_city.strip().lower()
+        rows = [p for p in rows if any(city in (s.get("from_city") or "").lower() for s in p.starting_points or [])
+                or city in (p.start_city or "").lower()]
+    if group_deals:
+        rows = [p for p in rows if p.group_discounts]
     key = {
         "price_desc": lambda p: (-p.price, p.title),
         "duration": lambda p: (p.duration_days, p.price),
@@ -181,8 +197,8 @@ def get_package(package_id: uuid.UUID, user: User = Depends(get_current_user), s
 
 
 def fields(body: PackageBody) -> dict:
-    """The body as column values: JSON-ready lists and dicts, the price kept exact."""
-    return {**body.model_dump(mode="json"), "price": body.price}
+    """The body as column values: JSON-ready lists and dicts, the price and date kept as they are."""
+    return {**body.model_dump(mode="json"), "price": body.price, "source_checked": body.source_checked}
 
 
 @router.post("/packages", response_model=PackageResponse, status_code=status.HTTP_201_CREATED)
@@ -235,12 +251,37 @@ def delete_package(package_id: uuid.UUID, _: User = Depends(require_admin), sess
     session.commit()
 
 
+def quote(package: TravelPackage, body: EnquiryCreate) -> Decimal:
+    """Total for all travellers: the chosen start (or the listed price), minus removed and plus added
+    features, less the best group discount. 422 for a start or feature the package doesn't have."""
+    per_person = Decimal(package.price)
+    if body.starting_point:
+        start = next((s for s in package.starting_points or [] if s["label"] == body.starting_point), None)
+        if start is None:
+            raise HTTPException(status_code=422, detail=f"No starting point called {body.starting_point!r}")
+        per_person = Decimal(str(start["price"]))
+    features = {f["name"]: f for f in package.features or []}
+    for name in body.removed:
+        f = features.get(name)
+        if f is None or not f.get("included") or not f.get("removable", True):
+            raise HTTPException(status_code=422, detail=f"{name!r} can't be removed from this package")
+        per_person -= Decimal(str(f["price"]))
+    for name in body.added:
+        f = features.get(name)
+        if f is None or f.get("included"):
+            raise HTTPException(status_code=422, detail=f"{name!r} isn't an add-on for this package")
+        per_person += Decimal(str(f["price"]))
+    percent = max((g["percent"] for g in package.group_discounts or [] if body.travellers >= g["min_people"]), default=0)
+    total = max(per_person, Decimal(0)) * body.travellers * (100 - percent) / 100
+    return total.quantize(Decimal("1"))
+
+
 @router.post("/packages/{package_id}/enquiries", response_model=EnquiryResponse, status_code=status.HTTP_201_CREATED)
 def enquire(package_id: uuid.UUID, body: EnquiryCreate, user: User = Depends(get_current_user), session: Session = Depends(get_session)):
     package = session.get(TravelPackage, package_id)
     if package is None or package.status != PackageStatus.APPROVED:
         raise HTTPException(status_code=404, detail="Package not found")
-    enquiry = PackageEnquiry(package_id=package.id, user_id=user.id, **body.model_dump())
+    enquiry = PackageEnquiry(package_id=package.id, user_id=user.id, **body.model_dump(), estimated_total=quote(package, body))
     session.add(enquiry)
     session.commit()
     session.refresh(enquiry)

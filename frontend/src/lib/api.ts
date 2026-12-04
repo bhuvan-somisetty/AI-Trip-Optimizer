@@ -943,6 +943,12 @@ export type PackageCategory = "pilgrimage" | "beach" | "hills" | "trek" | "adven
 export type TravelType = "solo" | "couple" | "family" | "friends" | "group";
 export type PackageStatus = "DRAFT" | "PENDING" | "APPROVED" | "ARCHIVED";
 
+/** One way to take a package: join at its start city, or all inclusive from your own city. */
+export type StartingPoint = { label: string; from_city: string; price: number; includes: string; pickup: string; drop: string };
+export type GroupDiscount = { min_people: number; percent: number };
+/** Included (removable for `price` off) or an add-on (for `price` more), per person. */
+export type PackageFeature = { name: string; detail: string; price: number; included: boolean; removable: boolean };
+
 export type PackageBody = {
   title: string;
   destination: string;
@@ -968,6 +974,16 @@ export type PackageBody = {
   agency_name: string;
   agency_contact: string | null;
   agency_url: string | null;
+  /** mobile number: call and WhatsApp buttons */
+  agency_phone: string | null;
+  agency_email: string | null;
+  /** the listed price is the cheapest of these */
+  starting_points: StartingPoint[];
+  group_discounts: GroupDiscount[];
+  features: PackageFeature[];
+  /** a real operator's own listing, and when it was checked; null for samples */
+  source_url: string | null;
+  source_checked: string | null;
 };
 
 export type TravelPackage = PackageBody & { id: string; status: PackageStatus; is_sample: boolean; created_at: string; updated_at: string };
@@ -981,6 +997,9 @@ export type PackageQuery = {
   minDays?: number | null;
   maxDays?: number | null;
   ids?: string[];
+  /** packages you can start from this city */
+  fromCity?: string;
+  groupDeals?: boolean;
   sort?: "price_asc" | "price_desc" | "duration" | "newest";
   /** admins: every status, not only approved */
   all?: boolean;
@@ -996,6 +1015,8 @@ export const listPackages = (token: string, q: PackageQuery = {}) => {
   if (q.minDays) p.set("min_days", String(q.minDays));
   if (q.maxDays) p.set("max_days", String(q.maxDays));
   if (q.ids?.length) p.set("ids", q.ids.join(","));
+  if (q.fromCity?.trim()) p.set("from_city", q.fromCity.trim());
+  if (q.groupDeals) p.set("group_deals", "true");
   if (q.sort) p.set("sort", q.sort);
   if (q.all) p.set("all", "true");
   return call<TravelPackage[]>("GET", `/packages?${p}`, { token, timeoutMs: PLACES_TIMEOUT_MS });
@@ -1019,8 +1040,10 @@ export const setPackageStatus = (token: string, packageId: string, status: Packa
 /** 409 when the package has enquiries: archive it instead. */
 export const deletePackage = (token: string, packageId: string) => call<void>("DELETE", `/packages/${id(packageId)}`, { token });
 
-export type EnquiryBody = { name: string; phone: string; email: string; travel_date: string | null; travellers: number; message: string | null };
-export type Enquiry = EnquiryBody & { id: string; package_id: string; package_title: string | null; status: "NEW" | "CONTACTED" | "CLOSED"; created_at: string };
+export type EnquiryBody = { name: string; phone: string; email: string; travel_date: string | null; travellers: number; starting_point: string | null; removed: string[]; added: string[]; message: string | null };
+export type Enquiry = EnquiryBody & {
+  /** all travellers, after the group discount, worked out by the server */
+  estimated_total: number | null; id: string; package_id: string; package_title: string | null; status: "NEW" | "CONTACTED" | "CLOSED"; created_at: string };
 
 export const sendEnquiry = (token: string, packageId: string, body: EnquiryBody) => call<Enquiry>("POST", `/packages/${id(packageId)}/enquiries`, { token, body });
 
@@ -1043,3 +1066,43 @@ export const markAllAlertsRead = (token: string) => call<{ marked: number }>("PO
 export type FestivalRush = { name: string; start: string; end: string; region: string | null; days_left: number };
 
 export const upcomingFestivals = (token: string, days = 120) => call<FestivalRush[]>("GET", `/festivals?days=${days}`, { token });
+
+// ---------------------------------------------------------------- weekend planner
+
+export type WeekendStop = { id: string; name: string; category: string | null; latitude: number; longitude: number; image: string | null; wikipedia: string | null };
+export type WeekendRow = {
+  kind: "start" | "drive" | "visit" | "meal" | "note" | "stay" | "end";
+  time: string;
+  end?: string;
+  title: string;
+  notes: string;
+  km?: number;
+  minutes?: number;
+  category?: string | null;
+  place?: WeekendStop;
+};
+export type WeekendDay = { day: number; date: string; sunrise: string; sunset: string; total_km: number; rows: WeekendRow[]; maps_url: string; stops: WeekendStop[] };
+export type WeekendPlan = {
+  start: { name: string; latitude: number; longitude: number };
+  days_asked: number;
+  days: WeekendDay[];
+  estimate_note: string;
+  source: string;
+  notice: string | null;
+};
+
+/** A timed one- or two-day plan from a place code or the user's location; `skip` leaves stops out. */
+export const getWeekendPlan = (
+  token: string,
+  q: { place?: string; lat?: number; lon?: number; days: 1 | 2; day?: string; sunrise: boolean; skip?: string[]; to?: string }
+) => {
+  const p = new URLSearchParams({ days: String(q.days), sunrise: String(q.sunrise) });
+  if (q.lat !== undefined && q.lon !== undefined) {
+    p.set("lat", q.lat.toFixed(4));
+    p.set("lon", q.lon.toFixed(4));
+  } else if (q.place) p.set("place", q.place);
+  if (q.day) p.set("day", q.day);
+  if (q.skip?.length) p.set("skip", q.skip.join(","));
+  if (q.to) p.set("to", q.to);
+  return call<WeekendPlan>("GET", `/weekend?${p}`, { token, timeoutMs: PLACES_TIMEOUT_MS });
+};

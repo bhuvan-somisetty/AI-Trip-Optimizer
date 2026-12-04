@@ -26,6 +26,11 @@ export const travelTypeLabel: Record<TravelType, string> = { solo: "Solo", coupl
 export const durationLabel = (p: Pick<TravelPackage, "duration_days" | "nights">) =>
   `${p.duration_days} day${p.duration_days > 1 ? "s" : ""}${p.nights ? ` · ${p.nights} night${p.nights > 1 ? "s" : ""}` : ""}`;
 
+/** The best group discount for this many people, as a percent (0 when none applies). */
+export function groupDiscount(p: Pick<TravelPackage, "group_discounts">, people: number) {
+  return p.group_discounts.filter((g) => people >= g.min_people).reduce((best, g) => Math.max(best, g.percent), 0);
+}
+
 /** What a saved package keeps, so My Saved can show it without fetching it again. */
 export function savedPackage(p: TravelPackage) {
   return {
@@ -78,6 +83,18 @@ export function PackageCard({
             </p>
           </div>
           <p className="line-clamp-2 text-sm text-muted-foreground">{p.summary}</p>
+          <div className="flex flex-wrap gap-1">
+            {p.group_discounts.length > 0 && (
+              <span className="rounded-full bg-success/12 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-success">
+                Groups save up to {Math.max(...p.group_discounts.map((g) => g.percent))}%
+              </span>
+            )}
+            {[...new Set(p.starting_points.map((s) => s.from_city))].slice(0, 3).map((c) => (
+              <span key={c} className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+                From {c}
+              </span>
+            ))}
+          </div>
           {reasons && reasons.length > 0 && (
             <ul className="flex flex-wrap gap-1">
               {reasons.map((r) => (
@@ -94,7 +111,7 @@ export function PackageCard({
             </p>
             <p className="text-right">
               <span className="block text-lg leading-none font-semibold tabular-nums">{formatInr(p.price)}</span>
-              <span className="text-[11px] text-muted-foreground">per person{p.is_sample ? " · typical" : ""}</span>
+              <span className="text-[11px] text-muted-foreground">from, per person{p.is_sample ? " · typical" : ""}</span>
             </p>
           </div>
         </div>

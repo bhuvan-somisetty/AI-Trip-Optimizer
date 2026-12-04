@@ -196,6 +196,12 @@ export default function ManagePackagesPage() {
                       {e.travellers} traveller{e.travellers > 1 ? "s" : ""}
                       {e.travel_date && ` · from ${formatDate(e.travel_date)}`}
                     </p>
+                    {(e.starting_point || e.removed.length > 0 || e.added.length > 0) && (
+                      <p className="text-xs">
+                        {[e.starting_point, ...e.removed.map((x) => `without ${x}`), ...e.added.map((x) => `+ ${x}`)].filter(Boolean).join(" · ")}
+                      </p>
+                    )}
+                    {e.estimated_total !== null && <p className="text-xs font-medium">Quoted {formatInr(e.estimated_total)} for all travellers</p>}
                     {e.message && <p className="rounded-lg bg-muted p-2 text-xs">{e.message}</p>}
                   </CardContent>
                 </Card>
@@ -237,7 +243,10 @@ type FormState = {
   price: string; duration_days: string; nights: string; start_city: string; best_season: string; image_url: string; photo_title: string;
   summary: string; highlights: string; itinerary: string; stay: string; transport: string; meals: string; activities: string;
   exclusions: string; extra_costs: string; agency_name: string; agency_contact: string; agency_url: string;
+  agency_phone: string; agency_email: string; starts: string; discounts: string; features: string; source_url: string; source_checked: string;
 };
+
+const cells = (line: string) => line.split("|").map((c) => c.trim());
 
 function toForm(p: TravelPackage | null): FormState {
   return {
@@ -251,6 +260,11 @@ function toForm(p: TravelPackage | null): FormState {
     meals: (p?.inclusions.meals ?? []).join("\n"), activities: (p?.inclusions.activities ?? []).join("\n"),
     exclusions: (p?.exclusions ?? []).join("\n"), extra_costs: p?.extra_costs ?? "", agency_name: p?.agency_name ?? "",
     agency_contact: p?.agency_contact ?? "", agency_url: p?.agency_url ?? "",
+    agency_phone: p?.agency_phone ?? "", agency_email: p?.agency_email ?? "",
+    starts: (p?.starting_points ?? []).map((x) => [x.label, x.from_city, x.price, x.includes, x.pickup, x.drop].join(" | ")).join("\n"),
+    discounts: (p?.group_discounts ?? []).map((g) => `${g.min_people} | ${g.percent}`).join("\n"),
+    features: (p?.features ?? []).map((f) => [f.name, f.price, f.included ? (f.removable ? "included" : "always") : "extra", f.detail].join(" | ")).join("\n"),
+    source_url: p?.source_url ?? "", source_checked: p?.source_checked ?? "",
   };
 }
 
@@ -269,6 +283,24 @@ function toBody(f: FormState): PackageBody {
     inclusions: { stay: lines(f.stay), transport: lines(f.transport), meals: lines(f.meals), activities: lines(f.activities) },
     exclusions: lines(f.exclusions), extra_costs: orNull(f.extra_costs), agency_name: f.agency_name.trim(),
     agency_contact: orNull(f.agency_contact), agency_url: orNull(f.agency_url),
+    agency_phone: orNull(f.agency_phone), agency_email: orNull(f.agency_email),
+    // "Label | From city | price | travel included | pickup | drop"
+    starting_points: lines(f.starts).map((l) => {
+      const [label, from_city, price, includes, pickup, drop] = cells(l);
+      return { label, from_city: from_city ?? "", price: Number((price ?? "").replace(/\D/g, "")) || 0, includes: includes ?? "", pickup: pickup ?? "", drop: drop ?? "" };
+    }),
+    // "people | percent"
+    group_discounts: lines(f.discounts).map((l) => {
+      const [min, pct] = cells(l);
+      return { min_people: Number(min) || 0, percent: Number((pct ?? "").replace("%", "")) || 0 };
+    }),
+    // "Name | price | included, always or extra | detail"
+    features: lines(f.features).map((l) => {
+      const [name, price, kind, detail] = cells(l);
+      const k = (kind ?? "included").toLowerCase();
+      return { name, price: Number((price ?? "").replace(/\D/g, "")) || 0, included: k !== "extra", removable: k !== "always", detail: detail ?? "" };
+    }),
+    source_url: orNull(f.source_url), source_checked: orNull(f.source_checked),
   };
 }
 
@@ -300,7 +332,7 @@ function PackageForm({ token, initial, onClose, onSaved }: { token: string; init
       <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{initial ? `Edit ${initial.title}` : "New package"}</DialogTitle>
-          <DialogDescription>Prices are per person in rupees. For lists, put one item per line.</DialogDescription>
+          <DialogDescription>Prices are per person in rupees. For lists, put one item per line. With start points, the listed price is the cheapest of them.</DialogDescription>
         </DialogHeader>
         <form id="package-form" onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
           <F label="Title" id="pk-title" wide><Input id="pk-title" required minLength={3} maxLength={150} {...text("title")} /></F>
@@ -337,6 +369,19 @@ function PackageForm({ token, initial, onClose, onSaved }: { token: string; init
           <F label="Extra costs to expect" id="pk-extra"><Textarea id="pk-extra" maxLength={400} {...text("extra_costs")} /></F>
           <F label="Agency name" id="pk-agency"><Input id="pk-agency" required maxLength={120} {...text("agency_name")} /></F>
           <F label="Agency phone or email" id="pk-contact"><Input id="pk-contact" maxLength={200} {...text("agency_contact")} /></F>
+          <F label="Agency mobile (call and WhatsApp)" id="pk-phone"><Input id="pk-phone" type="tel" placeholder="+91 98765 43210" {...text("agency_phone")} /></F>
+          <F label="Agency email" id="pk-mail"><Input id="pk-mail" type="email" {...text("agency_email")} /></F>
+          <F label="Where you start (one per line: Label | From city | price | travel included | pickup | drop)" id="pk-starts" wide>
+            <Textarea id="pk-starts" rows={4} placeholder={"Join at Leh | Leh | 21000 | Reach Leh on your own | Leh airport, day 1 | Leh airport, last day\nAll inclusive from Bengaluru | Bengaluru | 39000 | Return flights | Leh airport on arrival | Leh airport"} {...text("starts")} />
+          </F>
+          <F label="Features (one per line: Name | price | included, always or extra | detail)" id="pk-feat" wide>
+            <Textarea id="pk-feat" rows={5} placeholder={"River rafting 16 km | 1000 | included | Grade III rapids\nCamp stay | 0 | always\nBungee jumping | 3700 | extra | Age 12+"} {...text("features")} />
+          </F>
+          <F label="Group discounts (one per line: people | percent)" id="pk-disc"><Textarea id="pk-disc" placeholder={"4 | 8\n8 | 12"} {...text("discounts")} /></F>
+          <div className="grid gap-3">
+            <F label="Source link (real operator listing)" id="pk-src"><Input id="pk-src" type="url" placeholder="https://…" {...text("source_url")} /></F>
+            <F label="Checked on" id="pk-chk"><Input id="pk-chk" type="date" {...text("source_checked")} /></F>
+          </div>
           <F label="Agency website" id="pk-url" wide><Input id="pk-url" type="url" placeholder="https://…" {...text("agency_url")} /></F>
           {error && <p role="alert" className="text-sm text-destructive sm:col-span-2">{error}</p>}
         </form>

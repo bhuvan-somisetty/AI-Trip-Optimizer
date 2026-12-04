@@ -6,7 +6,7 @@ Create Date: 2026-12-04 10:00:00
 """
 import json
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import sqlalchemy as sa
@@ -68,6 +68,13 @@ def upgrade() -> None:
         sa.Column("agency_name", sa.String(120), nullable=False),
         sa.Column("agency_contact", sa.String(200)),
         sa.Column("agency_url", sa.String(500)),
+        sa.Column("agency_phone", sa.String(20)),
+        sa.Column("agency_email", sa.String(200)),
+        sa.Column("starting_points", sa.JSON(), nullable=False),
+        sa.Column("group_discounts", sa.JSON(), nullable=False),
+        sa.Column("features", sa.JSON(), nullable=False),
+        sa.Column("source_url", sa.String(500)),
+        sa.Column("source_checked", sa.Date()),
         sa.Column("status", sa.String(16), nullable=False, index=True),
         sa.Column("is_sample", sa.Boolean(), nullable=False),
         sa.Column("created_by", postgresql.UUID(as_uuid=True), sa.ForeignKey("users.id")),
@@ -84,6 +91,10 @@ def upgrade() -> None:
         sa.Column("email", sa.String(200), nullable=False),
         sa.Column("travel_date", sa.Date()),
         sa.Column("travellers", sa.Integer(), nullable=False),
+        sa.Column("starting_point", sa.String(80)),
+        sa.Column("removed", sa.JSON(), nullable=False, server_default="[]"),
+        sa.Column("added", sa.JSON(), nullable=False, server_default="[]"),
+        sa.Column("estimated_total", sa.Numeric(12, 2)),
         sa.Column("message", sa.String(1000)),
         sa.Column("status", sa.String(16), nullable=False),
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
@@ -103,14 +114,15 @@ def upgrade() -> None:
         sa.UniqueConstraint("user_id", "key", name="uq_notifications_user_key"),
     )
 
-    # Starter listings, approved and marked as samples (typical prices, not a real agency's offer).
+    # Starter listings, approved. Ones without a source_url are samples (typical prices, not a real
+    # agency's offer); the rest are real operator listings with where and when they were checked.
     now = datetime.now(timezone.utc)
     rows = []
     for p in json.loads(STARTER.read_text(encoding="utf-8")):
-        rows.append({
-            "id": uuid.uuid4(), "image_url": None, "extra_costs": None, "agency_contact": None, "agency_url": None,
-            **p, "status": "APPROVED", "is_sample": True, "created_by": None, "created_at": now, "updated_at": now,
-        })
+        empty = dict.fromkeys(("image_url", "extra_costs", "agency_contact", "agency_url", "agency_phone", "agency_email", "source_url"))
+        row = {"id": uuid.uuid4(), **empty, "starting_points": [], "group_discounts": [], "features": [], **p}
+        row["source_checked"] = date.fromisoformat(p["source_checked"]) if p.get("source_checked") else None
+        rows.append({**row, "status": "APPROVED", "is_sample": not p.get("source_url"), "created_by": None, "created_at": now, "updated_at": now})
     op.bulk_insert(packages, rows)
 
 

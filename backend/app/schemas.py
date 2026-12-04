@@ -404,6 +404,40 @@ class PackageInclusions(BaseModel):
     activities: list[str] = Field(default_factory=list, max_length=30)
 
 
+class StartingPoint(BaseModel):
+    """One way to take a package, e.g. "Join at Leh" or "All inclusive from Bengaluru"."""
+
+    label: str = Field(min_length=2, max_length=80)
+    from_city: str = Field(min_length=2, max_length=60)  # where the traveller sets off
+    price: Decimal = Field(gt=0, max_digits=12, decimal_places=2)  # per person
+    includes: str = Field(default="", max_length=300)  # travel to the start, e.g. "Return flights Bengaluru-Leh"
+    pickup: str = Field(min_length=2, max_length=200)  # where and when the package picks you up
+    drop: str = Field(min_length=2, max_length=200)  # where it leaves you at the end
+
+    @field_serializer("price")
+    def price_as_number(self, value: Decimal) -> float:
+        return float(value)
+
+
+class PackageFeature(BaseModel):
+    """Something in or around a package the traveller can keep, drop or add, e.g. "Bungee jumping"."""
+
+    name: str = Field(min_length=2, max_length=80)
+    detail: str = Field(default="", max_length=200)
+    price: Decimal = Field(ge=0, max_digits=12, decimal_places=2)  # per person
+    included: bool = True  # in the listed price
+    removable: bool = True  # an included feature the traveller may drop for `price` off
+
+    @field_serializer("price")
+    def price_as_number(self, value: Decimal) -> float:
+        return float(value)
+
+
+class GroupDiscount(BaseModel):
+    min_people: int = Field(ge=2, le=50)
+    percent: int = Field(ge=1, le=50)
+
+
 class PackageBody(BaseModel):
     """POST/PUT /packages (admins). Price is INR per person."""
 
@@ -429,6 +463,13 @@ class PackageBody(BaseModel):
     agency_name: str = Field(min_length=2, max_length=120)
     agency_contact: str | None = Field(default=None, max_length=200)
     agency_url: str | None = Field(default=None, max_length=500, pattern=r"^https?://")
+    agency_phone: str | None = Field(default=None, pattern=r"^\+?[0-9 -]{7,20}$")
+    agency_email: EmailStr | None = None
+    starting_points: list[StartingPoint] = Field(default_factory=list, max_length=6)
+    group_discounts: list[GroupDiscount] = Field(default_factory=list, max_length=5)
+    features: list[PackageFeature] = Field(default_factory=list, max_length=20)
+    source_url: str | None = Field(default=None, max_length=500, pattern=r"^https://")  # the operator's own listing
+    source_checked: date | None = None  # when its price and details were last checked
 
     @field_validator("place_code")
     @classmethod
@@ -439,6 +480,16 @@ class PackageBody(BaseModel):
     def nights_fit_days(self):
         if self.nights > self.duration_days:
             raise ValueError("A package cannot have more nights than days")
+        if len({s.label for s in self.starting_points}) < len(self.starting_points):
+            raise ValueError("Each starting point needs its own label")
+        if len({f.name for f in self.features}) < len(self.features):
+            raise ValueError("Each feature needs its own name")
+        if len({g.min_people for g in self.group_discounts}) < len(self.group_discounts):
+            raise ValueError("Each group discount needs a different group size")
+        # The listed price is the cheapest way to take the package ("from Rs ...").
+        if self.starting_points:
+            self.price = min(s.price for s in self.starting_points)
+        self.group_discounts.sort(key=lambda g: g.min_people)
         return self
 
     @field_serializer("price")
@@ -464,10 +515,19 @@ class EnquiryCreate(BaseModel):
     email: EmailStr
     travel_date: date | None = None
     travellers: int = Field(default=1, ge=1, le=50)
+    starting_point: str | None = Field(default=None, max_length=80)
+    removed: list[str] = Field(default_factory=list, max_length=20)  # included features to drop
+    added: list[str] = Field(default_factory=list, max_length=20)  # add-ons wanted
     message: str | None = Field(default=None, max_length=1000)
 
 
 class EnquiryResponse(EnquiryCreate):
+    estimated_total: Decimal | None = None  # all travellers, after group discount
+
+    @field_serializer("estimated_total")
+    def total_as_number(self, value: Decimal | None) -> float | None:
+        return None if value is None else float(value)
+
     id: uuid.UUID
     package_id: uuid.UUID
     package_title: str | None = None

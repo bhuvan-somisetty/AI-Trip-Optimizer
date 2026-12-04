@@ -45,12 +45,16 @@ const ROWS: RowDef[] = [
   { label: "Starts from", value: (p) => p.start_city ?? "-" },
   { label: "Best time", value: (p) => p.best_season ?? "-" },
   { label: "Good for", value: (p) => p.travel_types.map((t) => travelTypeLabel[t]).join(", ") || "-" },
+  { label: "Ways to start", value: (p) => (p.starting_points.length ? list(p.starting_points.map((s) => `${s.label}: ${formatInr(s.price)}`)) : "-") },
+  { label: "Group discount", value: (p) => (p.group_discounts.length ? p.group_discounts.map((g) => `${g.percent}% for ${g.min_people}+`).join(", ") : "-") },
+  { label: "Can be removed", value: (p) => list(p.features.filter((f) => f.included && f.removable && f.price > 0).map((f) => f.name)) },
+  { label: "Extras", value: (p) => list(p.features.filter((f) => !f.included).map((f) => `${f.name} (+${formatInr(f.price)})`)) },
   { label: "Stay", value: (p) => list(p.inclusions.stay) },
   { label: "Transport", value: (p) => list(p.inclusions.transport) },
   { label: "Meals", value: (p) => list(p.inclusions.meals) },
   { label: "Activities", value: (p) => list(p.inclusions.activities) },
   { label: "Not included", value: (p) => (p.exclusions.length ? p.exclusions.join("; ") : "-") },
-  { label: "Offered by", value: (p) => p.agency_name },
+  { label: "Offered by", value: (p) => (p.agency_phone ? `${p.agency_name} · ${p.agency_phone}` : p.agency_name) },
 ];
 
 /** Two or three packages side by side (GET /packages?ids=...). The cheaper value in a row is marked. */
