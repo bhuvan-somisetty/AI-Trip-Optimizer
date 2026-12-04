@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FlightResponse, TripResultResponse } from "./api";
-import { fromTrip, toCity, toItinerary, toTrip, tripCode, type TripInput } from "./mappers";
+import { fromTraveler, fromTrip, toCity, toItinerary, toTraveler, toTrip, tripCode, type TripInput } from "./mappers";
 import { defaultFilters } from "./store";
 import type { Trip } from "./types";
 
@@ -230,5 +230,15 @@ describe("toCity", () => {
   it("reads an airport from GET /airports as a city, international outside India", () => {
     expect(toCity(airport)).toEqual({ code: "LHR", name: "London", country: "United Kingdom", lat: 51.4707, lon: -0.4599, international: true, hotelIndex: 1 });
     expect(toCity({ ...airport, code: "VNS", country: "IN", country_name: "India" }).international).toBe(false);
+  });
+});
+
+describe("traveler mapping", () => {
+  it("keeps a traveller's saved trip preferences both ways", () => {
+    const saved = { budget_max: 15000, trip_days: 4, modes: ["train"], home_city: "BLR", food: "veg" };
+    const t = toTraveler({ id: "t1", name: "Asha", created_by: "u1", preferences: { seat: "Aisle", saved } });
+    expect(t.preferences.saved).toMatchObject(saved);
+    expect(fromTraveler(t, t.createdAt).preferences.saved).toMatchObject(saved);
+    expect(toTraveler({ id: "t2", name: "Ravi", created_by: "u1", preferences: {} }).preferences.saved).toBeUndefined();
   });
 });

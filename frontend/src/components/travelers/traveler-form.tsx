@@ -64,6 +64,8 @@ export function TravelerForm({
           notes: notes || undefined,
           tags,
           preferredAirlines,
+          // Keep the trip preferences saved from the planner; this form doesn't edit them.
+          saved: initial?.preferences?.saved,
         },
       });
     } finally {

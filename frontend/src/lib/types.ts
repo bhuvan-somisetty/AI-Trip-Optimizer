@@ -1,3 +1,5 @@
+import type { TripPreferences } from "./api";
+
 export type TripStatus =
   | "DRAFT"
   | "OPTIMIZING"
@@ -24,6 +26,8 @@ export type Traveler = {
     notes?: string;
     tags: string[];
     preferredAirlines: string[];
+    /** this traveller's saved trip defaults, which fill in their next trip in the planner */
+    saved?: TripPreferences;
   };
   createdAt: string;
 };
