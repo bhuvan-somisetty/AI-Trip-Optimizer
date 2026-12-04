@@ -7,6 +7,8 @@ import {
   ScrollText,
   Users,
   Settings,
+  Luggage,
+  Bookmark,
   type LucideIcon,
 } from "lucide-react";
 
@@ -24,6 +26,8 @@ export const navItems: NavItem[] = [
   { label: "Trips", href: "/trips", icon: Plane, section: "Workspace" },
   { label: "Plan a Trip", href: "/planning", icon: PlusCircle, section: "Workspace" },
   { label: "Search Transport", href: "/search", icon: Search, section: "Workspace" },
+  { label: "Packages", href: "/packages", icon: Luggage, section: "Workspace" },
+  { label: "My Saved", href: "/saved", icon: Bookmark, section: "Workspace" },
   { label: "Analytics", href: "/analytics", icon: BarChart3, section: "Insights" },
   { label: "Travelers", href: "/users", icon: Users, section: "Admin" },
   { label: "Audit Trail", href: "/audit", icon: ScrollText, section: "Admin", adminOnly: true },

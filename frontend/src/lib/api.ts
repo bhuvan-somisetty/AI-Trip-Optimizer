@@ -1,4 +1,4 @@
-import type { Outcome, Session, TripStatus } from "./types";
+import type { Outcome, Session, TransportMode, TripStatus } from "./types";
 
 /**
  * Thin client for the FastAPI backend (docs/07_API_Specification.md). When the API
@@ -872,3 +872,237 @@ export type NearbyResponse = {
 /** Sends the point to the server (and OpenTripMap): only after the user allowed their location. */
 export const getNearby = (token: string, lat: number, lon: number, radiusM = 3000) =>
   call<NearbyResponse>("GET", `/places/nearby?lat=${lat}&lon=${lon}&radius_m=${radiusM}`, { token, timeoutMs: PLACES_TIMEOUT_MS });
+
+// ---------------------------------------------------------------- saved preferences
+
+export type Interest = "pilgrimage" | "beach" | "hills" | "trek" | "adventure" | "backwaters" | "heritage" | "wildlife" | "nature" | "food" | "culture" | "nightlife";
+
+/** Defaults for new trips (GET/PUT /preferences). null or [] = not set: ask each time. */
+export type TripPreferences = {
+  home_city: string | null;
+  budget_min: number | null;
+  budget_max: number | null;
+  trip_days: number | null;
+  modes: TransportMode[];
+  priority: "cheapest" | "balanced" | "comfort" | "fastest" | null;
+  cabin: "economy" | "premium_economy" | "business" | null;
+  hotel_style: "budget" | "standard" | "premium" | null;
+  min_hotel_rating: number | null;
+  amenities: string[];
+  travel_with: "solo" | "couple" | "family" | "friends" | "group" | null;
+  interests: Interest[];
+  food: "any" | "veg" | "non_veg" | "vegan" | "jain" | null;
+  /** fill the trip planner from these automatically */
+  auto_apply: boolean;
+};
+
+export type NotifyPreferences = {
+  in_app: boolean;
+  email: boolean;
+  festivals: boolean;
+  trip_reminders: boolean;
+  packages: boolean;
+  /** how many days before a festival rush the alerts start (7-90) */
+  lead_days: number;
+};
+
+export type PreferencesResponse = { trip: TripPreferences; notify: NotifyPreferences; updated_at: string | null };
+
+export const getPreferences = (token: string) => call<PreferencesResponse>("GET", "/preferences", { token });
+
+/** Replaces both parts. 422 on a bad value (e.g. lowest budget above the highest). */
+export const putPreferences = (token: string, body: { trip: TripPreferences; notify: NotifyPreferences }) =>
+  call<PreferencesResponse>("PUT", "/preferences", { token, body });
+
+// ---------------------------------------------------------------- saved recommendations
+
+export type SavedKind = "destination" | "hotel" | "restaurant" | "place" | "package" | "itinerary";
+
+export type SavedItemBody = {
+  kind: SavedKind;
+  /** what it is within its kind: a place code, package id, trip id... */
+  ref: string;
+  title: string;
+  subtitle?: string | null;
+  /** an in-app path, e.g. /packages/123 */
+  link?: string | null;
+  data?: Record<string, unknown>;
+};
+export type SavedItem = { id: string; kind: SavedKind; ref: string; title: string; subtitle: string | null; link: string | null; data: Record<string, unknown>; created_at: string };
+
+export const listSaved = (token: string) => call<SavedItem[]>("GET", "/saved", { token });
+
+/** Saving the same kind + ref again updates it (no duplicates). */
+export const saveItem = (token: string, body: SavedItemBody) => call<SavedItem>("POST", "/saved", { token, body });
+
+export const removeSaved = (token: string, itemId: string) => call<void>("DELETE", `/saved/${id(itemId)}`, { token });
+
+// ---------------------------------------------------------------- travel packages
+
+export type PackageCategory = "pilgrimage" | "beach" | "hills" | "trek" | "adventure" | "backwaters" | "heritage" | "wildlife" | "weekend";
+export type TravelType = "solo" | "couple" | "family" | "friends" | "group";
+export type PackageStatus = "DRAFT" | "PENDING" | "APPROVED" | "ARCHIVED";
+
+/** One way to take a package: join at its start city, or all inclusive from your own city. */
+export type StartingPoint = { label: string; from_city: string; price: number; includes: string; pickup: string; drop: string };
+export type GroupDiscount = { min_people: number; percent: number };
+/** Included (removable for `price` off) or an add-on (for `price` more), per person. */
+export type PackageFeature = { name: string; detail: string; price: number; included: boolean; removable: boolean };
+
+export type PackageBody = {
+  title: string;
+  destination: string;
+  region: string;
+  place_code: string | null;
+  category: PackageCategory;
+  travel_types: TravelType[];
+  /** INR per person */
+  price: number;
+  duration_days: number;
+  nights: number;
+  start_city: string | null;
+  best_season: string | null;
+  image_url: string | null;
+  /** Wikipedia page whose photo the server uses when image_url is empty */
+  photo_title: string | null;
+  summary: string;
+  highlights: string[];
+  itinerary: { day: number; title: string; detail: string }[];
+  inclusions: { stay: string[]; transport: string[]; meals: string[]; activities: string[] };
+  exclusions: string[];
+  extra_costs: string | null;
+  agency_name: string;
+  agency_contact: string | null;
+  agency_url: string | null;
+  /** mobile number: call and WhatsApp buttons */
+  agency_phone: string | null;
+  agency_email: string | null;
+  /** the listed price is the cheapest of these */
+  starting_points: StartingPoint[];
+  group_discounts: GroupDiscount[];
+  features: PackageFeature[];
+  /** a real operator's own listing, and when it was checked; null for samples */
+  source_url: string | null;
+  source_checked: string | null;
+};
+
+export type TravelPackage = PackageBody & { id: string; status: PackageStatus; is_sample: boolean; created_at: string; updated_at: string };
+
+export type PackageQuery = {
+  q?: string;
+  category?: PackageCategory | "";
+  travelType?: TravelType | "";
+  minPrice?: number | null;
+  maxPrice?: number | null;
+  minDays?: number | null;
+  maxDays?: number | null;
+  ids?: string[];
+  /** packages you can start from this city */
+  fromCity?: string;
+  groupDeals?: boolean;
+  sort?: "price_asc" | "price_desc" | "duration" | "newest";
+  /** admins: every status, not only approved */
+  all?: boolean;
+};
+
+export const listPackages = (token: string, q: PackageQuery = {}) => {
+  const p = new URLSearchParams();
+  if (q.q?.trim()) p.set("q", q.q.trim());
+  if (q.category) p.set("category", q.category);
+  if (q.travelType) p.set("travel_type", q.travelType);
+  if (q.minPrice) p.set("min_price", String(q.minPrice));
+  if (q.maxPrice) p.set("max_price", String(q.maxPrice));
+  if (q.minDays) p.set("min_days", String(q.minDays));
+  if (q.maxDays) p.set("max_days", String(q.maxDays));
+  if (q.ids?.length) p.set("ids", q.ids.join(","));
+  if (q.fromCity?.trim()) p.set("from_city", q.fromCity.trim());
+  if (q.groupDeals) p.set("group_deals", "true");
+  if (q.sort) p.set("sort", q.sort);
+  if (q.all) p.set("all", "true");
+  return call<TravelPackage[]>("GET", `/packages?${p}`, { token, timeoutMs: PLACES_TIMEOUT_MS });
+};
+
+export type RecommendedPackages = { personalised: boolean; items: { package: TravelPackage; reasons: string[] }[] };
+
+export const recommendedPackages = (token: string, limit = 6) =>
+  call<RecommendedPackages>("GET", `/packages/recommended?limit=${limit}`, { token, timeoutMs: PLACES_TIMEOUT_MS });
+
+export const getPackage = (token: string, packageId: string) => call<TravelPackage>("GET", `/packages/${id(packageId)}`, { token, timeoutMs: PLACES_TIMEOUT_MS });
+
+/** Admins only. New packages start as DRAFT. */
+export const createPackage = (token: string, body: PackageBody) => call<TravelPackage>("POST", "/packages", { token, body });
+
+export const updatePackage = (token: string, packageId: string, body: PackageBody) => call<TravelPackage>("PUT", `/packages/${id(packageId)}`, { token, body });
+
+export const setPackageStatus = (token: string, packageId: string, status: PackageStatus) =>
+  call<TravelPackage>("PATCH", `/packages/${id(packageId)}/status`, { token, body: { status } });
+
+/** 409 when the package has enquiries: archive it instead. */
+export const deletePackage = (token: string, packageId: string) => call<void>("DELETE", `/packages/${id(packageId)}`, { token });
+
+export type EnquiryBody = { name: string; phone: string; email: string; travel_date: string | null; travellers: number; starting_point: string | null; removed: string[]; added: string[]; message: string | null };
+export type Enquiry = EnquiryBody & {
+  /** all travellers, after the group discount, worked out by the server */
+  estimated_total: number | null; id: string; package_id: string; package_title: string | null; status: "NEW" | "CONTACTED" | "CLOSED"; created_at: string };
+
+export const sendEnquiry = (token: string, packageId: string, body: EnquiryBody) => call<Enquiry>("POST", `/packages/${id(packageId)}/enquiries`, { token, body });
+
+/** Admins get every enquiry; members their own. */
+export const listEnquiries = (token: string) => call<Enquiry[]>("GET", "/package-enquiries", { token });
+
+export const setEnquiryStatus = (token: string, enquiryId: string, status: Enquiry["status"]) =>
+  call<Enquiry>("PATCH", `/package-enquiries/${id(enquiryId)}`, { token, body: { status } });
+
+// ---------------------------------------------------------------- travel alerts
+
+export type TravelAlert = { id: string; kind: "festival" | "trip" | "package" | string; title: string; body: string; link: string | null; read: boolean; created_at: string };
+
+export const listAlerts = (token: string, limit = 30) => call<{ unread: number; items: TravelAlert[] }>("GET", `/notifications?limit=${limit}`, { token });
+
+export const markAlertRead = (token: string, alertId: string) => call<TravelAlert>("POST", `/notifications/${id(alertId)}/read`, { token });
+
+export const markAllAlertsRead = (token: string) => call<{ marked: number }>("POST", "/notifications/read-all", { token });
+
+export type FestivalRush = { name: string; start: string; end: string; region: string | null; days_left: number };
+
+export const upcomingFestivals = (token: string, days = 120) => call<FestivalRush[]>("GET", `/festivals?days=${days}`, { token });
+
+// ---------------------------------------------------------------- weekend planner
+
+export type WeekendStop = { id: string; name: string; category: string | null; latitude: number; longitude: number; image: string | null; wikipedia: string | null };
+export type WeekendRow = {
+  kind: "start" | "drive" | "visit" | "meal" | "note" | "stay" | "end";
+  time: string;
+  end?: string;
+  title: string;
+  notes: string;
+  km?: number;
+  minutes?: number;
+  category?: string | null;
+  place?: WeekendStop;
+};
+export type WeekendDay = { day: number; date: string; sunrise: string; sunset: string; total_km: number; rows: WeekendRow[]; maps_url: string; stops: WeekendStop[] };
+export type WeekendPlan = {
+  start: { name: string; latitude: number; longitude: number };
+  days_asked: number;
+  days: WeekendDay[];
+  estimate_note: string;
+  source: string;
+  notice: string | null;
+};
+
+/** A timed one- or two-day plan from a place code or the user's location; `skip` leaves stops out. */
+export const getWeekendPlan = (
+  token: string,
+  q: { place?: string; lat?: number; lon?: number; days: 1 | 2; day?: string; sunrise: boolean; skip?: string[]; to?: string }
+) => {
+  const p = new URLSearchParams({ days: String(q.days), sunrise: String(q.sunrise) });
+  if (q.lat !== undefined && q.lon !== undefined) {
+    p.set("lat", q.lat.toFixed(4));
+    p.set("lon", q.lon.toFixed(4));
+  } else if (q.place) p.set("place", q.place);
+  if (q.day) p.set("day", q.day);
+  if (q.skip?.length) p.set("skip", q.skip.join(","));
+  if (q.to) p.set("to", q.to);
+  return call<WeekendPlan>("GET", `/weekend?${p}`, { token, timeoutMs: PLACES_TIMEOUT_MS });
+};

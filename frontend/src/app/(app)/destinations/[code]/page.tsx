@@ -8,6 +8,7 @@ import { ArrowLeft, BedDouble, CarFront, Compass, ExternalLink, Landmark, Loader
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/app/common";
+import { SaveButton } from "@/components/app/save-button";
 import { DishTile, FoodSpotTile, Notice, OsmCredit, PlaceTile, Photo, RestaurantTile, SectionTitle } from "@/components/destination/cards";
 import { MapLegend, type MapMarker, type MarkerKind } from "@/components/destination/map-legend";
 import * as api from "@/lib/api";
@@ -176,6 +177,10 @@ export default function DestinationPage() {
               <Link href={`/planning?to=${d.city}`} className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
                 Plan a trip here
               </Link>
+              <SaveButton
+                item={{ kind: "destination", ref: d.city, title: d.city_name, subtitle: d.country_name, link: `/destinations/${d.city}`, data: { image: d.overview?.image ?? null } }}
+                className="h-7"
+              />
             </div>
           </div>
         </div>

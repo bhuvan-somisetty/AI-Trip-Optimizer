@@ -44,3 +44,12 @@ GOOGLE_PLACES_MAX = int(os.getenv("GOOGLE_PLACES_MAX") or "6")
 # Only the ID is needed, to check that Google's ID tokens were issued for this app; without it
 # POST /auth/google answers 503 and email/password sign-in still works.
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
+
+# Notification emails (app/mailer.py) through Resend; without both, alerts stay in the app only.
+RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
+MAIL_FROM = os.getenv("MAIL_FROM", "")
+# The web app's address, for links in emails.
+APP_URL = (os.getenv("APP_URL") or "http://localhost:3000").rstrip("/")
+# Vercel Cron sends "Authorization: Bearer <CRON_SECRET>" to /cron/notifications; without a
+# secret the endpoint is closed (403), so nobody else can trigger mass emails.
+CRON_SECRET = os.getenv("CRON_SECRET", "")

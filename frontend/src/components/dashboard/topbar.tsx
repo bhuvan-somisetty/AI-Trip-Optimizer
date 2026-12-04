@@ -19,6 +19,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { SidebarBody } from "@/components/dashboard/sidebar";
 import { LogoutDialog } from "@/components/app/logout-dialog";
 import { actions, cityName, routeLabel, useStore } from "@/lib/store";
+import { ALERT_ICON, readAlert, readAllAlerts, useAlerts } from "@/lib/alerts";
 import { initials, timeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -77,7 +78,15 @@ export function Topbar() {
         : [],
     [s.audit, s.settings, auditVisible]
   );
-  const unread = notifications.filter((n) => n.createdAt > s.readNotificationsAt).length;
+  const activityUnread = notifications.filter((n) => n.createdAt > s.readNotificationsAt).length;
+  // Travel alerts (festival rushes, trips not booked, new packages) come from the API.
+  const token = s.session?.mode === "api" ? s.session.token : undefined;
+  const alerts = useAlerts(token);
+  const unread = activityUnread + alerts.unread;
+  const markAllRead = () => {
+    if (activityUnread) actions.markNotificationsRead();
+    if (token && alerts.unread) void readAllAlerts(token);
+  };
 
   function go(href: string) {
     setQuery("");
@@ -174,7 +183,7 @@ export function Topbar() {
           New trip
         </Link>
 
-        <DropdownMenu onOpenChange={(open) => !open && unread > 0 && actions.markNotificationsRead()}>
+        <DropdownMenu onOpenChange={(open) => !open && activityUnread > 0 && actions.markNotificationsRead()}>
           <DropdownMenuTrigger
             className="relative flex size-9 items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-accent hover:text-foreground"
             aria-label={`Notifications${unread ? ` (${unread} unread)` : ""}`}
@@ -190,13 +199,35 @@ export function Topbar() {
             <div className="flex items-center justify-between border-b px-4 py-3">
               <p className="text-sm font-semibold">Notifications</p>
               {unread > 0 && (
-                <button className="text-xs font-medium text-primary hover:underline" onClick={() => actions.markNotificationsRead()}>
+                <button className="text-xs font-medium text-primary hover:underline" onClick={markAllRead}>
                   Mark all read
                 </button>
               )}
             </div>
             <div className="max-h-96 overflow-y-auto p-1.5">
-              {notifications.length === 0 && <p className="px-3 py-6 text-center text-sm text-muted-foreground">You&apos;re all caught up.</p>}
+              {notifications.length === 0 && alerts.items.length === 0 && <p className="px-3 py-6 text-center text-sm text-muted-foreground">You&apos;re all caught up.</p>}
+              {alerts.items.slice(0, 5).map((a) => {
+                const Icon = ALERT_ICON[a.kind] ?? Bell;
+                return (
+                  <DropdownMenuItem
+                    key={a.id}
+                    className="items-start gap-3 rounded-lg px-2.5 py-2.5"
+                    onClick={() => {
+                      if (token) void readAlert(token, a.id);
+                      router.push(a.link ?? "/notifications");
+                    }}
+                  >
+                    <span className={cn("mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg", a.read ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary")}>
+                      <Icon className="size-3.5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className={cn("line-clamp-2 block text-sm", !a.read && "font-medium")}>{a.title}</span>
+                      <span className="block text-xs text-muted-foreground">{timeAgo(a.created_at)}</span>
+                    </span>
+                  </DropdownMenuItem>
+                );
+              })}
+              {alerts.items.length > 0 && notifications.length > 0 && <p className="px-2.5 pt-2 pb-1 text-[11px] font-medium text-muted-foreground uppercase">Activity</p>}
               {notifications.map((n) => (
                 <DropdownMenuItem
                   key={n.id}
@@ -218,11 +249,18 @@ export function Topbar() {
                 </DropdownMenuItem>
               ))}
             </div>
-            {isAdmin && (
+            {(token || isAdmin) && (
               <div className="border-t p-1.5">
-                <DropdownMenuItem className="justify-center text-sm font-medium text-primary" onClick={() => router.push("/audit")}>
-                  View full audit trail
-                </DropdownMenuItem>
+                {token && (
+                  <DropdownMenuItem className="justify-center text-sm font-medium text-primary" onClick={() => router.push("/notifications")}>
+                    All travel alerts
+                  </DropdownMenuItem>
+                )}
+                {isAdmin && (
+                  <DropdownMenuItem className="justify-center text-sm font-medium text-primary" onClick={() => router.push("/audit")}>
+                    View full audit trail
+                  </DropdownMenuItem>
+                )}
               </div>
             )}
           </DropdownMenuContent>
