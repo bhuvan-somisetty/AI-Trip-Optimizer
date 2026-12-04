@@ -19,6 +19,7 @@ This is the high-level month/week shape. Day-to-day, per-person tasks with imple
 | Week 12 — deployment | **Done:** Vercel + Neon, live since 2026-11-12, with GitHub Actions CI |
 | Week 12 — demo video | **Not done** (due Nov 25) |
 | Week 12 — final documentation pass | **Done** (2026-11-12) |
+| After launch — travel alerts, packages, saved preferences | **Built (2026-12-04):** festival rush alerts (in app + daily email via Vercel Cron), tour and trek packages with compare, enquiries and admin approval, saved preferences that fill in the planner, My Saved. Next: agencies registering and publishing their own packages; live fare watch once a paid fare API is available |
 
 Extras beyond the plan: real flight fares (Travelpayouts) and live hotel prices (Google Hotels via SerpApi) instead of mock data; Gemini for the rationale; Sign in with Google; line-item editing from the Trade-off Ledger.
 

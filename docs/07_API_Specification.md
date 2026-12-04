@@ -971,6 +971,34 @@ Attractions (up to 8, with photo and description when OpenTripMap has them) and 
 
 ---
 
+## Preferences, Saved, Packages and Alerts (added 2026-12-04)
+
+All need a signed-in user. Admin-only routes answer 403 for members.
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/preferences` | `{trip, notify, updated_at}`; defaults until the user saves once (`updated_at: null`) |
+| PUT | `/preferences` | replaces both parts. 422 on a lowest budget above the highest, an unknown interest, place or mode, or `lead_days` outside 7-90 |
+| GET | `/saved` | the user's bookmarks, newest first; `?kind=` filters |
+| POST | `/saved` | `{kind, ref, title, subtitle?, link?, data?}`; saving the same kind + ref again updates it. `link` must start with `/` |
+| DELETE | `/saved/{id}` | 204; 404 when it isn't yours |
+| GET | `/packages` | approved packages. Filters: `q`, `category`, `travel_type`, `min_price`, `max_price`, `min_days`, `max_days`, `ids` (comma-separated, for compare), `sort` (`price_asc`, `price_desc`, `duration`, `newest`); admins can add `all=true` for every status |
+| GET | `/packages/recommended` | `{personalised, items: [{package, reasons}]}` ranked by saved interests, budget, trip length and travelling with |
+| GET | `/packages/{id}` | 404 for a package that isn't approved, unless you're an admin |
+| POST | `/packages` | admins; starts as `DRAFT` |
+| PUT | `/packages/{id}` | admins; the whole package |
+| PATCH | `/packages/{id}/status` | admins; `{status: DRAFT \| PENDING \| APPROVED \| ARCHIVED}` |
+| DELETE | `/packages/{id}` | admins; 409 when it has enquiries (archive it instead) |
+| POST | `/packages/{id}/enquiries` | `{name, phone, email, travel_date?, travellers, message?}`; approved packages only |
+| GET | `/package-enquiries` | admins see all, members their own |
+| PATCH | `/package-enquiries/{id}` | admins; `{status: NEW \| CONTACTED \| CLOSED}` |
+| GET | `/notifications` | `{unread, items}`; makes today's new alerts first. Empty when in-app alerts are off |
+| POST | `/notifications/{id}/read` · `/notifications/read-all` | mark read |
+| GET | `/festivals?days=120` | rush periods not over yet that start within `days`: `{name, start, end, region, days_left}` |
+| GET | `/cron/notifications` | Vercel Cron only (`Authorization: Bearer <CRON_SECRET>`, 403 otherwise): makes every user's alerts and emails users who turned email on. Returns `{users, new_alerts, emails_sent}` |
+
+Alerts never search fares: a daily live price check for every user would use up the SerpApi quota. They come from the festival calendar in `app/festivals.py` (same data as `frontend/src/lib/festivals.ts`), at about 30, 14 and 7 days before each rush, plus reminders for undecided trips starting within 21 days and new packages matching saved interests.
+
 ## Dashboard & Audit
 *(`GET /audit` built 2026-11-12, `GET /dashboard` 2026-11-13.)*
 

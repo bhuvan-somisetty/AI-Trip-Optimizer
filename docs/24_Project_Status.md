@@ -44,6 +44,8 @@
 - **Company travel policy (2026-11-17):** one policy, editable by admins only (`GET`/`PUT /policy`) and checked on every run. Hotels over the cap and short business-class flights are blocked; expensive fares and late bookings are flagged. Users also have a display name (`GET`/`PATCH /me`), which the audit trail returns as `actor_name`.
 - **Deployment and CI:** both apps on Vercel, Postgres on Neon, backend tests, frontend tests, lint and build on every pull request.
 
+- **Travel alerts, packages and saved preferences (2026-12-04):** a festival rush calendar with in-app and email alerts from a daily Vercel Cron job; a packages section with search, filters, compare, save, enquiries and an admin page to manage them; saved trip preferences that fill in the planner and pick packages; and a My Saved page for bookmarked destinations, packages and itineraries. Live price monitoring is not done: it would spend the SerpApi quota on every user every day.
+
 ## 4. What's left
 
 | # | Item | Why it matters | Who / size |

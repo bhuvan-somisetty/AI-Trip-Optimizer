@@ -315,3 +315,190 @@ class AuditEventResponse(BaseModel):
     summary: str
     payload: dict
     created_at: datetime
+
+
+# ---- saved preferences (GET/PUT /preferences) ---------------------------------------------------
+
+INTERESTS = ("pilgrimage", "beach", "hills", "trek", "adventure", "backwaters", "heritage", "wildlife", "nature", "food", "culture", "nightlife")
+PACKAGE_CATEGORIES = ("pilgrimage", "beach", "hills", "trek", "adventure", "backwaters", "heritage", "wildlife", "weekend")
+TRAVEL_TYPES = ("solo", "couple", "family", "friends", "group")
+
+
+class TripPreferences(BaseModel):
+    """Defaults for new trips. Every field is optional: unset means "ask me each time"."""
+
+    home_city: str | None = Field(default=None, pattern=PLACE_CODE)
+    budget_min: int | None = Field(default=None, ge=0, le=10_000_000)
+    budget_max: int | None = Field(default=None, ge=1000, le=10_000_000)
+    trip_days: int | None = Field(default=None, ge=1, le=60)
+    modes: list[Literal["flight", "train", "bus"]] = Field(default_factory=list, max_length=3)
+    priority: Literal["cheapest", "balanced", "comfort", "fastest"] | None = None
+    cabin: Literal["economy", "premium_economy", "business"] | None = None
+    hotel_style: Literal["budget", "standard", "premium"] | None = None
+    min_hotel_rating: float | None = Field(default=None, ge=3, le=5)
+    amenities: list[str] = Field(default_factory=list, max_length=10)
+    travel_with: Literal["solo", "couple", "family", "friends", "group"] | None = None
+    interests: list[Literal[INTERESTS]] = Field(default_factory=list, max_length=len(INTERESTS))  # type: ignore[valid-type]
+    food: Literal["any", "veg", "non_veg", "vegan", "jain"] | None = None
+    # Fill the trip planner from these automatically (the planner still shows and lets you change them).
+    auto_apply: bool = True
+
+    @field_validator("home_city")
+    @classmethod
+    def known_place(cls, value: str | None) -> str | None:
+        return place_code(value) if value else None
+
+    @model_validator(mode="after")
+    def budget_range(self):
+        if self.budget_min is not None and self.budget_max is not None and self.budget_min > self.budget_max:
+            raise ValueError("Lowest budget cannot be above the highest")
+        return self
+
+
+class NotifyPreferences(BaseModel):
+    in_app: bool = True
+    email: bool = False
+    festivals: bool = True  # festival and holiday rush alerts
+    trip_reminders: bool = True  # "your trip starts in 10 days and isn't booked"
+    packages: bool = True  # new packages that match your interests
+    lead_days: int = Field(default=30, ge=7, le=90)  # how early festival alerts start
+
+
+class PreferencesBody(BaseModel):
+    trip: TripPreferences = Field(default_factory=TripPreferences)
+    notify: NotifyPreferences = Field(default_factory=NotifyPreferences)
+
+
+class PreferencesResponse(PreferencesBody):
+    updated_at: datetime | None = None  # None until the user saves preferences once
+
+
+# ---- saved recommendations (/saved) -------------------------------------------------------------
+
+class SavedItemCreate(BaseModel):
+    kind: Literal["destination", "hotel", "restaurant", "place", "package", "itinerary"]
+    ref: str = Field(min_length=1, max_length=200)
+    title: str = Field(min_length=1, max_length=200)
+    subtitle: str | None = Field(default=None, max_length=300)
+    link: str | None = Field(default=None, max_length=500, pattern=r"^/")  # in-app links only
+    data: dict = Field(default_factory=dict)
+
+
+class SavedItemResponse(SavedItemCreate):
+    id: uuid.UUID
+    created_at: datetime
+
+
+# ---- travel packages (/packages) ----------------------------------------------------------------
+
+class ItineraryDay(BaseModel):
+    day: int = Field(ge=1, le=60)
+    title: str = Field(min_length=1, max_length=150)
+    detail: str = Field(default="", max_length=1000)
+
+
+class PackageInclusions(BaseModel):
+    stay: list[str] = Field(default_factory=list, max_length=20)
+    transport: list[str] = Field(default_factory=list, max_length=20)
+    meals: list[str] = Field(default_factory=list, max_length=20)
+    activities: list[str] = Field(default_factory=list, max_length=30)
+
+
+class PackageBody(BaseModel):
+    """POST/PUT /packages (admins). Price is INR per person."""
+
+    title: str = Field(min_length=3, max_length=150)
+    destination: str = Field(min_length=2, max_length=120)
+    region: str = Field(min_length=2, max_length=80)
+    place_code: str | None = Field(default=None, pattern=PLACE_CODE)
+    category: Literal[PACKAGE_CATEGORIES]  # type: ignore[valid-type]
+    travel_types: list[Literal[TRAVEL_TYPES]] = Field(default_factory=list, max_length=5)  # type: ignore[valid-type]
+    price: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
+    duration_days: int = Field(ge=1, le=60)
+    nights: int = Field(ge=0, le=60)
+    start_city: str | None = Field(default=None, max_length=80)
+    best_season: str | None = Field(default=None, max_length=120)
+    image_url: str | None = Field(default=None, max_length=500, pattern=r"^https://")
+    photo_title: str | None = Field(default=None, max_length=150)  # Wikipedia page for a photo
+    summary: str = Field(min_length=10, max_length=400)
+    highlights: list[str] = Field(default_factory=list, max_length=12)
+    itinerary: list[ItineraryDay] = Field(default_factory=list, max_length=60)
+    inclusions: PackageInclusions = Field(default_factory=PackageInclusions)
+    exclusions: list[str] = Field(default_factory=list, max_length=20)
+    extra_costs: str | None = Field(default=None, max_length=400)
+    agency_name: str = Field(min_length=2, max_length=120)
+    agency_contact: str | None = Field(default=None, max_length=200)
+    agency_url: str | None = Field(default=None, max_length=500, pattern=r"^https?://")
+
+    @field_validator("place_code")
+    @classmethod
+    def known_place(cls, value: str | None) -> str | None:
+        return place_code(value) if value else None
+
+    @model_validator(mode="after")
+    def nights_fit_days(self):
+        if self.nights > self.duration_days:
+            raise ValueError("A package cannot have more nights than days")
+        return self
+
+    @field_serializer("price")
+    def price_as_number(self, value: Decimal) -> float:
+        return float(value)
+
+
+class PackageResponse(PackageBody):
+    id: uuid.UUID
+    status: Literal["DRAFT", "PENDING", "APPROVED", "ARCHIVED"]
+    is_sample: bool
+    created_at: datetime
+    updated_at: datetime
+
+
+class PackageStatusUpdate(BaseModel):
+    status: Literal["DRAFT", "PENDING", "APPROVED", "ARCHIVED"]
+
+
+class EnquiryCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    phone: str = Field(pattern=r"^\+?[0-9 -]{7,20}$")
+    email: EmailStr
+    travel_date: date | None = None
+    travellers: int = Field(default=1, ge=1, le=50)
+    message: str | None = Field(default=None, max_length=1000)
+
+
+class EnquiryResponse(EnquiryCreate):
+    id: uuid.UUID
+    package_id: uuid.UUID
+    package_title: str | None = None
+    status: str
+    created_at: datetime
+
+
+class EnquiryStatusUpdate(BaseModel):
+    status: Literal["NEW", "CONTACTED", "CLOSED"]
+
+
+# ---- notifications (/notifications) -------------------------------------------------------------
+
+class NotificationResponse(BaseModel):
+    id: uuid.UUID
+    kind: str
+    title: str
+    body: str
+    link: str | None
+    read: bool
+    created_at: datetime
+
+
+class NotificationList(BaseModel):
+    unread: int
+    items: list[NotificationResponse]
+
+
+class FestivalResponse(BaseModel):
+    name: str
+    start: date
+    end: date
+    region: str | None
+    days_left: int

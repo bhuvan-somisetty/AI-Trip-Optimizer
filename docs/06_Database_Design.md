@@ -85,8 +85,18 @@ PostgreSQL. No vector extension is needed — every table below is plain relatio
 
 Built 2026-11-11 (migration `20261111_100000`). Append-only: no endpoint edits or deletes these rows. Each event is written in the same transaction as the action it records.
 
+### Added 2026-12-04 (migration `20261204_100000`)
+
+| Table | Holds |
+|---|---|
+| `user_preferences` | one row per user: `trip` (home city, budget range, trip length, transport, priority, cabin, hotel style and rating, amenities, travelling with, interests, food, `auto_apply`) and `notify` (in app, email, festivals, trip reminders, packages, `lead_days`), both JSON validated by `app/schemas.py` |
+| `saved_items` | bookmarks: `kind` (destination, hotel, restaurant, place, package, itinerary), `ref`, title, subtitle, in-app `link`, `data`; unique per user + kind + ref |
+| `travel_packages` | tours and treks: destination, region, `place_code`, category, travel types, price per person, days and nights, photo (`image_url`, or `photo_title` for a Wikipedia lead photo), summary, highlights, day-by-day `itinerary`, `inclusions`, exclusions, extra costs, agency, `status` (DRAFT, PENDING, APPROVED, ARCHIVED), `is_sample`. The migration adds 15 approved starter listings from `app/data/packages.json` |
+| `package_enquiries` | a user's enquiry about a package: name, phone, email, travel date, travellers, message, status (NEW, CONTACTED, CLOSED) |
+| `notifications` | travel alerts per user: `key` (unique per user, so an alert is never made twice), kind (festival, trip, package), title, body, link, `read_at`, `emailed_at` |
+
 ## 3. Relationships
-`users 1—N travelers`, `travelers 1—N trips`, `trips 1—1 itineraries`, `trips 1—N decisions` (append-only decision history), `trips 1—N audit_events`, `users 1—N audit_events`.
+`users 1—N travelers`, `travelers 1—N trips`, `trips 1—1 itineraries`, `trips 1—N decisions` (append-only decision history), `trips 1—N audit_events`, `users 1—N audit_events`, `users 1—1 user_preferences`, `users 1—N saved_items`, `users 1—N notifications`, `travel_packages 1—N package_enquiries`.
 
 ## 4. Migrations
 Every schema change ships as an Alembic migration file — no manual/ad-hoc schema edits, so both team members and any deployment stay in sync (see `04_TRD.md` §2 and `13_CICD_and_Deployment.md`).

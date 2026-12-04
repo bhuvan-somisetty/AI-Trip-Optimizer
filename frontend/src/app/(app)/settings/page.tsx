@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { ChipToggle, Switch } from "@/components/ui/fields";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PageHeader } from "@/components/app/common";
+import { PreferencesCards } from "@/components/settings/preferences-cards";
 import { actions, defaultPolicy, useStore } from "@/lib/store";
 import { airlines } from "@/lib/catalog";
 import { API_URL, getMe } from "@/lib/api";
@@ -81,7 +82,7 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <PageHeader title="Settings" description="Your profile, the company travel policy the optimizer enforces, and workspace preferences." />
+      <PageHeader title="Settings" description="Your profile, your trip preferences and travel alerts, the company travel policy the optimizer enforces, and workspace options." />
 
       <Card>
         <CardHeader>
@@ -114,6 +115,8 @@ export default function SettingsPage() {
           </form>
         </CardContent>
       </Card>
+
+      {apiMode && token && <PreferencesCards token={token} />}
 
       <Card>
         <CardHeader>
@@ -164,7 +167,8 @@ export default function SettingsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2"><Bell className="size-4" />Notifications</CardTitle>
+          <CardTitle className="flex items-center gap-2"><Bell className="size-4" />Activity notifications</CardTitle>
+          <CardDescription>What the bell shows from the trip history{apiMode ? " (admins)" : ""}. Travel alerts are set above.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <Toggle label="Decisions" hint="When an itinerary is approved or rejected" checked={s.settings.notifyDecisions} onChange={(v) => actions.updateSettings({ notifyDecisions: v })} />

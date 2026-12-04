@@ -44,6 +44,7 @@ import { metresBetween } from "@/lib/geo";
 import { ReachPlan } from "@/components/trips/reach-plan";
 import { BudgetAdvice } from "@/components/trips/budget-advice";
 import { festivalDuring } from "@/lib/festivals";
+import * as api from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 const steps = [
@@ -130,6 +131,71 @@ export default function PlanningPage() {
       notes: "",
     };
   });
+
+  // Saved preferences (Settings > Trip preferences) fill in a new trip, unless the link already set the route.
+  const [prefsApplied, setPrefsApplied] = useState(false);
+  const token = apiMode ? s.session?.token : undefined;
+  const editingId = editing?.id;
+  useEffect(() => {
+    if (!token || editingId) return;
+    let live = true;
+    api.getPreferences(token).then(
+      ({ trip: prefs }) => {
+        if (!live || !prefs.auto_apply) return;
+        setPrefsApplied(true);
+        setD((p) => {
+          const days = prefs.trip_days ?? 0;
+          const home = prefs.home_city && !params.get("from") && prefs.home_city !== p.destination ? prefs.home_city : p.origin;
+          return {
+            ...p,
+            origin: home,
+            returnDate: days > 1 && !params.get("return") ? toIsoDate(addDays(new Date(`${p.departDate}T00:00:00`), days - 1)) : p.returnDate,
+            budget: prefs.budget_max ?? p.budget,
+            filters: {
+              ...p.filters,
+              ...(prefs.modes.length && !params.get("mode") ? { modes: prefs.modes } : {}),
+              ...(prefs.priority ? { priority: prefs.priority } : {}),
+              ...(prefs.cabin ? { cabin: prefs.cabin } : {}),
+              ...(prefs.min_hotel_rating ? { minHotelRating: prefs.min_hotel_rating } : {}),
+              ...(prefs.amenities.length ? { requiredAmenities: prefs.amenities } : {}),
+            },
+          };
+        });
+      },
+      () => undefined
+    );
+    return () => {
+      live = false;
+    };
+    // Applied once when the planner opens; later edits to the URL don't re-apply them.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, editingId]);
+
+  async function saveAsPreferences() {
+    if (!token) return;
+    try {
+      const current = await api.getPreferences(token);
+      const days = d.returnDate ? Math.max(1, nightsBetween(d.departDate, d.returnDate) + 1) : current.trip.trip_days;
+      await api.putPreferences(token, {
+        notify: current.notify,
+        trip: {
+          ...current.trip,
+          home_city: d.origin,
+          budget_max: d.budget >= 1000 ? d.budget : current.trip.budget_max,
+          budget_min: current.trip.budget_min && d.budget >= 1000 && current.trip.budget_min > d.budget ? null : current.trip.budget_min,
+          trip_days: days,
+          modes: d.filters.modes ?? [],
+          priority: d.filters.priority,
+          cabin: d.filters.cabin,
+          min_hotel_rating: d.filters.minHotelRating,
+          amenities: d.filters.requiredAmenities,
+        },
+      });
+      toast("Saved as your preferences", { description: "Your next trip starts from these." });
+    } catch (e) {
+      toast("Couldn't save preferences", { description: (e as Error).message, variant: "error" });
+    }
+  }
 
   const up = (patch: Partial<Draft>) => setD((p) => ({ ...p, ...patch }));
   const upF = (patch: Partial<TripFilters>) => setD((p) => ({ ...p, filters: { ...p.filters, ...patch } }));
@@ -262,6 +328,16 @@ export default function PlanningPage() {
         <ModePicker value={choiceOf(d.filters.modes)} onChange={(c) => upF({ modes: modesOf(c) })} />
         <p className="text-xs text-muted-foreground">{TRAVEL_NOTE[choiceOf(d.filters.modes)](apiMode)}</p>
       </section>
+
+      {prefsApplied && (
+        <div role="note" className="flex flex-wrap items-center gap-2 rounded-xl border border-primary/25 bg-primary/5 px-3 py-2 text-sm">
+          <Sparkles className="size-4 text-primary" />
+          <span className="flex-1">Filled in from your saved preferences. Change anything for this trip.</span>
+          <Link href="/settings#preferences" className="text-xs font-medium text-primary hover:underline">
+            Edit preferences
+          </Link>
+        </div>
+      )}
 
       {/* Stepper */}
       <nav aria-label="Progress" className="scrollbar-thin -mx-1 overflow-x-auto px-1">
@@ -771,6 +847,12 @@ export default function PlanningPage() {
                     />
                     <ReviewRow label="Budget" value={`${formatInr(d.budget)} · ${priorityLabel[d.filters.priority]}`} onEdit={() => go(4)} />
                     {d.notes && <ReviewRow label="Notes" value={d.notes} onEdit={() => go(1)} />}
+                    {token && (
+                      <Button variant="outline" size="sm" onClick={() => void saveAsPreferences()}>
+                        <Save />
+                        Save these as my preferences
+                      </Button>
+                    )}
                   </CardContent>
                 </Card>
               )}

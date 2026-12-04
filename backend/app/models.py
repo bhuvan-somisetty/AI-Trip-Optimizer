@@ -3,7 +3,7 @@ from datetime import date, datetime, timezone
 from decimal import Decimal
 from enum import Enum
 
-from sqlalchemy import Column, JSON, Numeric
+from sqlalchemy import Column, JSON, Numeric, UniqueConstraint
 from sqlalchemy import Enum as SAEnum
 from sqlmodel import SQLModel, Field
 
@@ -176,3 +176,130 @@ class CityPlaces(SQLModel, table=True):
     city: str = Field(primary_key=True, max_length=40)  # the destination's code, e.g. "GOI" or "ayodhya"
     payload: dict = Field(default_factory=dict, sa_column=Column(JSON, nullable=False))
     fetched_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class UserPreferences(SQLModel, table=True):
+    """What a user wants on most trips, so the planner starts from it instead of a blank form.
+
+    `trip` holds the planning defaults (budget, transport, interests, food...) and `notify` how and
+    when they want travel alerts. Both are validated by app/schemas.py before they are saved.
+    """
+
+    __tablename__ = "user_preferences"
+
+    user_id: uuid.UUID = Field(foreign_key="users.id", primary_key=True)
+    trip: dict = Field(default_factory=dict, sa_column=Column(JSON, nullable=False))
+    notify: dict = Field(default_factory=dict, sa_column=Column(JSON, nullable=False))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class SavedItem(SQLModel, table=True):
+    """A bookmark: a destination, hotel, restaurant, package or itinerary the user wants to keep.
+
+    `ref` identifies the thing within its kind (a place code, a package id, a trip id...), so the
+    same thing can't be saved twice. `data` keeps what the card needs to show it again offline.
+    """
+
+    __tablename__ = "saved_items"
+    __table_args__ = (UniqueConstraint("user_id", "kind", "ref", name="uq_saved_items_user_kind_ref"),)
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    user_id: uuid.UUID = Field(foreign_key="users.id", index=True)
+    kind: str = Field(max_length=20)
+    ref: str = Field(max_length=200)
+    title: str = Field(max_length=200)
+    subtitle: str | None = Field(default=None, max_length=300)
+    link: str | None = Field(default=None, max_length=500)  # where the card opens in the app
+    data: dict = Field(default_factory=dict, sa_column=Column(JSON, nullable=False))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class PackageStatus(str, Enum):
+    DRAFT = "DRAFT"  # being written; admins only
+    PENDING = "PENDING"  # waiting for an admin to approve it
+    APPROVED = "APPROVED"  # listed for everyone
+    ARCHIVED = "ARCHIVED"  # taken down, kept for enquiries that point at it
+
+
+class TravelPackage(SQLModel, table=True):
+    """A ready-made tour or trek (Char Dham Yatra, a Goa beach week, Netravati Peak...).
+
+    Admins add, edit, approve and archive them (Packages > Manage). Members only see APPROVED ones.
+    Amounts are INR per person. `is_sample` marks the starter listings shipped with the app, whose
+    prices are typical market ranges, not a real agency's offer.
+    """
+
+    __tablename__ = "travel_packages"
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    title: str = Field(max_length=150)
+    destination: str = Field(max_length=120)  # "Kedarnath, Badrinath, Gangotri, Yamunotri"
+    region: str = Field(max_length=80)  # state or area, e.g. "Uttarakhand"
+    place_code: str | None = Field(default=None, max_length=40)  # links to /destinations/{code}
+    category: str = Field(max_length=30, index=True)  # pilgrimage, beach, hills, trek, ...
+    travel_types: list = Field(default_factory=list, sa_column=Column(JSON, nullable=False))  # family, couple...
+    price: Decimal = Field(sa_column=Column(Numeric(12, 2), nullable=False))
+    duration_days: int
+    nights: int
+    start_city: str | None = Field(default=None, max_length=80)
+    best_season: str | None = Field(default=None, max_length=120)
+    image_url: str | None = Field(default=None, max_length=500)
+    # Wikipedia page whose lead photo fills image_url when it is empty (looked up once, then kept).
+    photo_title: str | None = Field(default=None, max_length=150)
+    summary: str = Field(max_length=400)
+    highlights: list = Field(default_factory=list, sa_column=Column(JSON, nullable=False))
+    itinerary: list = Field(default_factory=list, sa_column=Column(JSON, nullable=False))  # [{day, title, detail}]
+    inclusions: dict = Field(default_factory=dict, sa_column=Column(JSON, nullable=False))  # {stay, transport, meals, activities}
+    exclusions: list = Field(default_factory=list, sa_column=Column(JSON, nullable=False))
+    extra_costs: str | None = Field(default=None, max_length=400)
+    agency_name: str = Field(max_length=120)
+    agency_contact: str | None = Field(default=None, max_length=200)
+    agency_url: str | None = Field(default=None, max_length=500)
+    status: PackageStatus = Field(
+        default=PackageStatus.DRAFT,
+        sa_column=Column(SAEnum(PackageStatus, native_enum=False, length=16), nullable=False, index=True),
+    )
+    is_sample: bool = False
+    created_by: uuid.UUID | None = Field(default=None, foreign_key="users.id")
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class PackageEnquiry(SQLModel, table=True):
+    """A user asking about a package. Admins see them all and pass them to the agency."""
+
+    __tablename__ = "package_enquiries"
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    package_id: uuid.UUID = Field(foreign_key="travel_packages.id", index=True)
+    user_id: uuid.UUID = Field(foreign_key="users.id", index=True)
+    name: str = Field(max_length=100)
+    phone: str = Field(max_length=20)
+    email: str = Field(max_length=200)
+    travel_date: date | None = None
+    travellers: int = 1
+    message: str | None = Field(default=None, max_length=1000)
+    status: str = Field(default="NEW", max_length=16)  # NEW, CONTACTED, CLOSED
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class Notification(SQLModel, table=True):
+    """An alert for one user: a festival rush coming up, or a trip that isn't booked yet.
+
+    `key` stops the same alert being made twice (e.g. "festival:Diwali:2027-10-24:14").
+    Shown in the app's bell; also emailed once when the user turned email on.
+    """
+
+    __tablename__ = "notifications"
+    __table_args__ = (UniqueConstraint("user_id", "key", name="uq_notifications_user_key"),)
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    user_id: uuid.UUID = Field(foreign_key="users.id", index=True)
+    key: str = Field(max_length=200)
+    kind: str = Field(max_length=20)  # festival, trip, package
+    title: str = Field(max_length=200)
+    body: str = Field(max_length=1000)
+    link: str | None = Field(default=None, max_length=500)
+    read_at: datetime | None = None
+    emailed_at: datetime | None = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc), index=True)

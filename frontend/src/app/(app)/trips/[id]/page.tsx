@@ -24,6 +24,7 @@ import {
   Briefcase,
   Loader2,
 } from "lucide-react";
+import { SaveButton } from "@/components/app/save-button";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -204,6 +205,18 @@ export default function TripDetailPage() {
         </div>
 
         <div className="no-print flex flex-wrap gap-2">
+          {t.itinerary && (
+            <SaveButton
+              item={{
+                kind: "itinerary",
+                ref: t.id,
+                title: `${t.title} · ${routeLabel(t)}`,
+                subtitle: `${formatDateRange(t.departDate, t.returnDate)} · ${formatInr(t.itinerary.totalCost)}`,
+                link: `/trips/${t.id}`,
+              }}
+              className="h-9"
+            />
+          )}
           {(t.status === "DRAFT" || t.status === "OPTIMIZATION_FAILED") && (
             <>
               <Link href={`/planning?edit=${t.id}`} className={buttonVariants({ variant: "outline", size: "lg" })}>
