@@ -18,6 +18,7 @@ from the Railway Board fare table and the train's own timetable distance (app/ra
 in `fare_label`. Everywhere else the fare is None and labelled "Not available".
 A route Google has no public transport for (e.g. across an ocean) comes back empty.
 """
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -74,8 +75,10 @@ def option(direction: dict, index: int) -> dict | None:
         "kind": kind,
         "service": main.get("title"),
         "operator": (main.get("service_run_by") or {}).get("name"),
-        "from": _stop(main.get("start_stop")),
-        "to": _stop(main.get("end_stop")),
+        # The whole journey, first vehicle to last (a train to Gurugram, then the metro into Delhi,
+        # ends in Delhi); `legs` keeps every part.
+        "from": _stop(legs[0].get("start_stop")),
+        "to": _stop(legs[-1].get("end_stop")),
         "departs": (direction.get("start_time") or "").replace(" ", " ") or None,
         "arrives": (direction.get("end_time") or "").replace(" ", " ") or None,
         "duration_minutes": _minutes(direction.get("duration")),
@@ -206,9 +209,11 @@ def search_ground(origin: str, destination: str, day: date, hours: tuple[int, ..
             raise TravelDataError(f"Train and bus search failed: {error}")
         return body
 
+    # The day's searches (morning, midday, evening) run at the same time; results merge in order.
+    with ThreadPoolExecutor(max_workers=len(hours) or 1) as pool:
+        bodies = list(pool.map(lambda h: _cached(("ground", origin, destination, day.isoformat(), h), lambda: fetch(h)), hours))
     found, seen = [], set()
-    for hour in hours:
-        body = _cached(("ground", origin, destination, day.isoformat(), hour), lambda: fetch(hour))
+    for hour, body in zip(hours, bodies):
         for direction in body.get("directions") or []:
             route = option(direction, 0)
             if route is None:

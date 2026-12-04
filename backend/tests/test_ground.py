@@ -100,10 +100,11 @@ def test_later_searches_add_new_departures(serp, monkeypatch):
 
 def test_any_two_cities_in_the_world_can_be_searched(serp):
     ground.search_ground("LHR", "CDG", date(2026, 12, 12))
+    # The day's three searches run at the same time, so they can arrive in any order.
     params = serp[0]
     assert params["start_addr"] == "London, United Kingdom" and params["end_addr"] == "Paris, France"
     assert params["gl"] == "gb"
-    assert params["time"] == "depart_at:1797051600"  # 05:00 in London (GMT in December)
+    assert "depart_at:1797051600" in {p["time"] for p in serp}  # 05:00 in London (GMT in December)
     ground.search_ground("DEL", "DXB", date(2026, 12, 12))
     assert serp[-1]["end_addr"] == "Dubai, United Arab Emirates"
 

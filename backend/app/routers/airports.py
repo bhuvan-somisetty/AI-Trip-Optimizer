@@ -3,9 +3,11 @@
 Every airport with scheduled flights (about 4,000, from OurAirports), so a trip can go to any
 of them instead of a fixed list. Public reference data: no login needed.
 """
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.access import plan as access_plan
+from app.models import User
+from app.security import get_current_user
 from app.travel_data import AIRPORTS, PLACES, country_name, search_airports, search_places
 
 router = APIRouter(tags=["airports"])
@@ -62,3 +64,26 @@ def airport(code: str):
     if found is None:
         raise HTTPException(status_code=404, detail="Unknown airport code")
     return {**found, "country_name": country_name(found["country"])}
+
+
+@router.get("/fare-calendar")
+def fare_calendar(
+    origin: str = Query(min_length=2, max_length=40),
+    destination: str = Query(min_length=2, max_length=40),
+    month: str = Query(description="YYYY-MM"),
+    _: User = Depends(get_current_user),
+):
+    """The cheapest flight fare found for each day of a month (cached fares, no SerpApi search)."""
+    from app import fare_calendar as fc
+    from app.travel_data import PLACES, TravelDataError
+
+    for code in (origin, destination):
+        if code not in PLACES and code.upper() not in PLACES:
+            raise HTTPException(status_code=422, detail=f"Unknown place {code!r}")
+    try:
+        return fc.month_fares(origin if origin in PLACES else origin.upper(),
+                              destination if destination in PLACES else destination.upper(), month)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    except TravelDataError as e:
+        return {"days": [], "cheapest": [], "month": month, "notice": str(e)}

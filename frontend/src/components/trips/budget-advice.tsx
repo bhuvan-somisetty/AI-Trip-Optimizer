@@ -148,7 +148,9 @@ function Comparison({ data, modes, budget }: { data: JourneysResponse; modes: Jo
               <span className="font-medium">{MODE_LABEL[r.mode]}</span>
               <span className="text-muted-foreground">
                 {r.count === 0
-                  ? "None found that day"
+                  ? r.mode === "bus"
+                    ? <>None listed on Google Maps; <a href="https://www.redbus.in" target="_blank" rel="noopener noreferrer" className="text-primary underline">check redBus</a></>
+                    : "None found that day"
                   : r.cheapestFare !== null
                     ? `${r.fitting} of ${r.count} fit, from ${formatInr(r.cheapestFare)}`
                     : cheapestAny !== null

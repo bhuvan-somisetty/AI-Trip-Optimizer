@@ -529,3 +529,18 @@ def test_high_price_level_is_flagged_with_the_typical_range():
     assert "Flight: Google Flights rates fares on this date as high for the route (typical 5,000 to 7,000)" in check["flags"]
     typical = {**high, "price_level": "typical"}
     assert not any("rates fares" in f for f in run_check(flights=[typical])["flags"])
+
+
+def test_no_hotel_trip_books_no_hotel_and_skips_the_search(client, auth_headers, trip_payload, monkeypatch):
+    from app import travel_data
+
+    def no_search(*args, **kwargs):
+        raise AssertionError("hotels were searched for a trip that needs no hotel")
+
+    monkeypatch.setattr(travel_data, "search_hotels", no_search)
+    trip = client.post("/trip", json={**trip_payload, "preferences": {"filters": {"noHotel": True}}}, headers=auth_headers).json()
+    result = client.post(f"/trips/{trip['id']}/optimize", headers=auth_headers).json()
+    itinerary = result["itinerary"]
+    assert itinerary["hotel"] is None
+    assert any("No hotel: staying with family or friends" in f for f in itinerary["flags"])
+    assert itinerary["total_cost"] == sum(x["price"] for x in (itinerary["flight"], itinerary.get("return_flight")) if x)

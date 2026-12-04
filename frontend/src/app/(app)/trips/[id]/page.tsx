@@ -420,7 +420,7 @@ export default function TripDetailPage() {
                 <div className="space-y-4">
                   <FlightCard flight={it.outbound} label="Outbound" pax={it.travelers} editable={editable} onChange={() => { setLedgerKind("outbound"); setTab("ledger"); }} />
                   {it.return && <FlightCard flight={it.return} label="Return" pax={it.travelers} editable={editable} onChange={() => { setLedgerKind("return"); setTab("ledger"); }} />}
-                  {it.stay && <StayCard hotel={it.stay} nights={it.nights} rooms={it.rooms} editable={editable} onChange={() => { setLedgerKind("stay"); setTab("ledger"); }} />}
+                  {it.stay && <StayCard hotel={it.stay} nights={it.nights} rooms={it.rooms} editable={editable} options={it.ledger.filter((e) => e.kind === "stay").length} onChange={() => { setLedgerKind("stay"); setTab("ledger"); }} />}
                   <Rationale it={it} />
                 </div>
                 <div className="space-y-4">
