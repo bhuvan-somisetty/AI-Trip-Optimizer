@@ -1043,12 +1043,12 @@ export const deletePackage = (token: string, packageId: string) => call<void>("D
 export type EnquiryBody = { name: string; phone: string; email: string; travel_date: string | null; travellers: number; starting_point: string | null; removed: string[]; added: string[]; message: string | null };
 export type Enquiry = EnquiryBody & {
   /** all travellers, after the group discount, worked out by the server */
-  estimated_total: number | null; id: string; package_id: string; package_title: string | null; status: "NEW" | "CONTACTED" | "CLOSED"; created_at: string };
+  estimated_total: number | null; id: string; package_id: string; package_title: string | null; status: "NEW" | "CONTACTED" | "CONFIRMED" | "CANCELLED" | "CLOSED"; created_at: string };
 
 export const sendEnquiry = (token: string, packageId: string, body: EnquiryBody) => call<Enquiry>("POST", `/packages/${id(packageId)}/enquiries`, { token, body });
 
-/** Admins get every enquiry; members their own. */
-export const listEnquiries = (token: string) => call<Enquiry[]>("GET", "/package-enquiries", { token });
+/** Admins get every enquiry; members their own. `mine` gives only your own, also to admins. */
+export const listEnquiries = (token: string, mine = false) => call<Enquiry[]>("GET", `/package-enquiries${mine ? "?mine=true" : ""}`, { token });
 
 export const setEnquiryStatus = (token: string, enquiryId: string, status: Enquiry["status"]) =>
   call<Enquiry>("PATCH", `/package-enquiries/${id(enquiryId)}`, { token, body: { status } });

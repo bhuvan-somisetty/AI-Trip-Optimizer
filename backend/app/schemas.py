@@ -536,7 +536,8 @@ class EnquiryResponse(EnquiryCreate):
 
 
 class EnquiryStatusUpdate(BaseModel):
-    status: Literal["NEW", "CONTACTED", "CLOSED"]
+    # NEW: in review; CONTACTED: the operator called; CONFIRMED: booked; CANCELLED or CLOSED: ended.
+    status: Literal["NEW", "CONTACTED", "CONFIRMED", "CANCELLED", "CLOSED"]
 
 
 # ---- notifications (/notifications) -------------------------------------------------------------

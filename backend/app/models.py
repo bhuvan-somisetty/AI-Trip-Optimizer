@@ -297,7 +297,7 @@ class PackageEnquiry(SQLModel, table=True):
     added: list = Field(default_factory=list, sa_column=Column(JSON, nullable=False, server_default="[]"))
     estimated_total: Decimal | None = Field(default=None, sa_column=Column(Numeric(12, 2)))
     message: str | None = Field(default=None, max_length=1000)
-    status: str = Field(default="NEW", max_length=16)  # NEW, CONTACTED, CLOSED
+    status: str = Field(default="NEW", max_length=16)  # NEW, CONTACTED, CONFIRMED, CANCELLED, CLOSED
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 

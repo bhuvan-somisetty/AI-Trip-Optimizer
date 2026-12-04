@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, Search, Settings, LogOut, Menu, Plus, Plane, User, FileText, CornerDownLeft } from "lucide-react";
+import { Bell, Search, Settings, LogOut, Menu, Plus, Plane, User, FileText, CornerDownLeft, Luggage } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -20,10 +20,18 @@ import { SidebarBody } from "@/components/dashboard/sidebar";
 import { LogoutDialog } from "@/components/app/logout-dialog";
 import { actions, cityName, routeLabel, useStore } from "@/lib/store";
 import { ALERT_ICON, readAlert, readAllAlerts, useAlerts } from "@/lib/alerts";
-import { initials, timeAgo } from "@/lib/format";
+import * as api from "@/lib/api";
+import { formatInr, initials, timeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-type Result = { id: string; href: string; title: string; sub: string; kind: "Trip" | "Traveler" | "Document" };
+type Result = { id: string; href: string; title: string; sub: string; kind: "Trip" | "Traveler" | "Document" | "Package" };
+
+// Packages for the search box, loaded once per sign-in the first time someone types.
+let packageCache: { token: string; list: Promise<api.TravelPackage[]> } | null = null;
+function packagesFor(token: string) {
+  if (packageCache?.token !== token) packageCache = { token, list: api.listPackages(token).catch(() => []) };
+  return packageCache.list;
+}
 
 export function Topbar() {
   const router = useRouter();
@@ -34,6 +42,16 @@ export function Topbar() {
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
   const [active, setActive] = useState(0);
+  const [packages, setPackages] = useState<api.TravelPackage[]>([]);
+  const searchToken = s.session?.mode === "api" ? s.session.token : undefined;
+  useEffect(() => {
+    if (!searchToken || !query.trim()) return;
+    let live = true;
+    void packagesFor(searchToken).then((list) => live && setPackages(list));
+    return () => {
+      live = false;
+    };
+  }, [searchToken, query]);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -63,8 +81,16 @@ export function Topbar() {
       .filter((t) => `${t.name} ${t.email} ${t.department}`.toLowerCase().includes(q))
       .slice(0, 3)
       .map((t) => ({ id: t.id, href: `/users?focus=${t.id}`, title: t.name, sub: `${t.department} · ${t.email}`, kind: "Traveler" as const }));
-    return [...trips, ...travelers];
-  }, [query, s.trips, s.travelers]);
+    const words = q.split(/\s+/);
+    const pkgs = packages
+      .filter((p) => words.every((w) => `${p.title} ${p.destination} ${p.region} ${p.category}`.toLowerCase().includes(w)))
+      .slice(0, 4)
+      .map((p) => ({ id: p.id, href: `/packages/${p.id}`, title: p.title, sub: `${p.destination} · from ${formatInr(p.price)}`, kind: "Package" as const }));
+    const more = searchToken
+      ? [{ id: "all-packages", href: `/packages?q=${encodeURIComponent(query.trim())}`, title: `Search packages for “${query.trim()}”`, sub: "Tours, treks and weekend trips", kind: "Package" as const }]
+      : [];
+    return [...trips, ...travelers, ...pkgs, ...more];
+  }, [query, s.trips, s.travelers, packages, searchToken]);
 
   // Notifications come from the audit trail, which the server shows to admins only.
   const auditVisible = s.session?.mode !== "api" || s.session?.role === "admin";
@@ -95,7 +121,7 @@ export function Topbar() {
     router.push(href);
   }
 
-  const kindIcon = { Trip: Plane, Traveler: User, Document: FileText };
+  const kindIcon = { Trip: Plane, Traveler: User, Document: FileText, Package: Luggage };
 
   return (
     <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 border-b border-border/60 bg-background/70 px-4 backdrop-blur-xl backdrop-saturate-150 md:px-6">
@@ -132,7 +158,7 @@ export function Topbar() {
               inputRef.current?.blur();
             }
           }}
-          placeholder="Search trips, travelers…"
+          placeholder="Search trips, travelers, packages…"
           className="h-9 pr-14 pl-9"
           aria-label="Search"
         />

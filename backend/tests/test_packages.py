@@ -102,6 +102,7 @@ def test_enquiry_flow_and_delete_rules(client, admin_headers, other_headers):
     assert client.post(f"/packages/{package['id']}/enquiries", json={**enquiry, "phone": "call me"}, headers=other_headers).status_code == 422
 
     assert len(client.get("/package-enquiries", headers=other_headers).json()) == 1
+    assert client.get("/package-enquiries?mine=true", headers=admin_headers).json() == []  # the admin booked nothing
     admin_view = client.get("/package-enquiries", headers=admin_headers).json()
     assert admin_view[0]["name"] == "Ravi" and admin_view[0]["status"] == "NEW"
     done = client.patch(f"/package-enquiries/{admin_view[0]['id']}", json={"status": "CONTACTED"}, headers=admin_headers)
