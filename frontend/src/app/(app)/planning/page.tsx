@@ -44,6 +44,7 @@ import { metresBetween } from "@/lib/geo";
 import { ReachPlan } from "@/components/trips/reach-plan";
 import { BudgetAdvice } from "@/components/trips/budget-advice";
 import { festivalDuring } from "@/lib/festivals";
+import { FareCalendar } from "@/components/trips/fare-calendar";
 import * as api from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -571,9 +572,40 @@ export default function PlanningPage() {
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="rooms">Hotel rooms</Label>
-                        <Input id="rooms" type="number" min={1} max={10} value={d.rooms} onChange={(e) => up({ rooms: Math.max(1, Number(e.target.value) || 1) })} />
+                        <Input id="rooms" type="number" min={1} max={10} disabled={!!d.filters.noHotel} value={d.rooms} onChange={(e) => up({ rooms: Math.max(1, Number(e.target.value) || 1) })} />
                       </div>
                     </div>
+
+                    <div className="space-y-2">
+                      <Label>Do you need a hotel?</Label>
+                      <Segmented
+                        value={d.filters.noHotel ? "no" : "yes"}
+                        onChange={(v) => upF({ noHotel: v === "no" })}
+                        options={[
+                          { value: "yes", label: "Yes, find me hotels" },
+                          { value: "no", label: "No, staying with family or friends" },
+                        ]}
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        {d.filters.noHotel
+                          ? "No hotel is searched or booked; the budget goes to travel only."
+                          : "You'll see the hotels found and can pick a different one on the trip page."}
+                      </p>
+                    </div>
+
+                    {apiMode && token && modes.includes("flight") && d.origin !== d.destination && (
+                      <FareCalendar
+                        token={token}
+                        origin={d.origin}
+                        destination={d.destination}
+                        value={d.departDate}
+                        onPick={(day) => {
+                          // Keep the trip's length when the start day moves.
+                          const length = d.returnDate ? nightsBetween(d.departDate, d.returnDate) : 0;
+                          up({ departDate: day, returnDate: d.returnDate ? toIsoDate(addDays(new Date(`${day}T00:00:00`), Math.max(1, length))) : d.returnDate });
+                        }}
+                      />
+                    )}
 
                     {cityOf(d.destination)?.international && (
                       <div className="flex gap-2 rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm">
@@ -749,6 +781,12 @@ export default function PlanningPage() {
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-6">
+                    {d.filters.noHotel ? (
+                      <p className="text-sm text-muted-foreground">
+                        No hotel needed: you said you&apos;re staying with family or friends. Change it on Trip details if that changes.
+                      </p>
+                    ) : (
+                    <>
                     <Field label={`Minimum guest rating: ${d.filters.minHotelRating.toFixed(1)}+`}>
                       <Range min={3} max={4.8} step={0.1} value={d.filters.minHotelRating} onChange={(v) => upF({ minHotelRating: v })} aria-label="Minimum hotel rating" />
                     </Field>
@@ -770,6 +808,8 @@ export default function PlanningPage() {
                     <Field label="Required amenities" hint="Hotels missing any of these are rejected with a Preference reason.">
                       <ChipToggle selected={d.filters.requiredAmenities} onChange={(v) => upF({ requiredAmenities: v })} options={amenityOptions.map((a) => ({ value: a.id, label: a.label }))} />
                     </Field>
+                    </>
+                    )}
                   </CardContent>
                 </Card>
               )}
@@ -872,7 +912,7 @@ export default function PlanningPage() {
                     )}
                     <ReviewRow
                       label="Stay"
-                      value={`${d.rooms} room${d.rooms > 1 ? "s" : ""} · ${d.filters.minHotelRating.toFixed(1)}+ rating${d.filters.requiredAmenities.length ? ` · ${d.filters.requiredAmenities.map((a) => amenityLabel[a]).join(", ")}` : ""}${d.filters.maxNightlyRate ? ` · cap ${formatInr(d.filters.maxNightlyRate)}/night` : ""}`}
+                      value={d.filters.noHotel ? "No hotel: staying with family or friends" : `${d.rooms} room${d.rooms > 1 ? "s" : ""} · ${d.filters.minHotelRating.toFixed(1)}+ rating${d.filters.requiredAmenities.length ? ` · ${d.filters.requiredAmenities.map((a) => amenityLabel[a]).join(", ")}` : ""}${d.filters.maxNightlyRate ? ` · cap ${formatInr(d.filters.maxNightlyRate)}/night` : ""}`}
                       onEdit={() => go(3)}
                     />
                     <ReviewRow label="Budget" value={`${formatInr(d.budget)} · ${priorityLabel[d.filters.priority]}`} onEdit={() => go(4)} />
@@ -936,7 +976,7 @@ export default function PlanningPage() {
             </div>
             <CardContent className="space-y-3 p-5 text-sm">
               <SummaryLine label="Travelers" value={selected.length ? `${selected.length} · ${selected.map((t) => t.name.split(" ")[0]).join(", ")}` : "None selected"} />
-              <SummaryLine label="Nights × rooms" value={`${nights} × ${d.rooms}`} />
+              <SummaryLine label="Nights × rooms" value={d.filters.noHotel ? "No hotel" : `${nights} × ${d.rooms}`} />
               {byGround ? <SummaryLine label="Travel by" value={groundLabel} /> : <SummaryLine label="Cabin" value={cabinLabel[d.filters.cabin]} />}
               <SummaryLine label="Priority" value={priorityLabel[d.filters.priority]} />
               <SummaryLine label="Budget" value={d.budget ? formatInr(d.budget) : "Not set"} />

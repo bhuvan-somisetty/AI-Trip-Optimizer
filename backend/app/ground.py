@@ -74,8 +74,10 @@ def option(direction: dict, index: int) -> dict | None:
         "kind": kind,
         "service": main.get("title"),
         "operator": (main.get("service_run_by") or {}).get("name"),
-        "from": _stop(main.get("start_stop")),
-        "to": _stop(main.get("end_stop")),
+        # The whole journey, first vehicle to last (a train to Gurugram, then the metro into Delhi,
+        # ends in Delhi); `legs` keeps every part.
+        "from": _stop(legs[0].get("start_stop")),
+        "to": _stop(legs[-1].get("end_stop")),
         "departs": (direction.get("start_time") or "").replace(" ", " ") or None,
         "arrives": (direction.get("end_time") or "").replace(" ", " ") or None,
         "duration_minutes": _minutes(direction.get("duration")),

@@ -170,7 +170,7 @@ export function layoverText(layovers: Layover[]) {
   return `${layovers.length} stop${layovers.length > 1 ? "s" : ""} via ${parts.join("; ")}`;
 }
 
-export function StayCard({ hotel, nights, rooms, onChange, editable }: { hotel: Hotel; nights: number; rooms: number; onChange?: () => void; editable?: boolean }) {
+export function StayCard({ hotel, nights, rooms, onChange, editable, options }: { hotel: Hotel; nights: number; rooms: number; onChange?: () => void; editable?: boolean; options?: number }) {
   return (
     <Card className="gap-4">
       <CardHeader>
@@ -186,6 +186,11 @@ export function StayCard({ hotel, nights, rooms, onChange, editable }: { hotel: 
               Change
             </Button>
           </CardAction>
+        )}
+        {!!options && options > 1 && onChange && (
+          <button type="button" onClick={onChange} className="w-fit text-left text-xs font-medium text-primary hover:underline">
+            The optimizer&apos;s pick. See all {options} hotels found{editable ? " and choose your own" : ""} →
+          </button>
         )}
       </CardHeader>
       <CardContent className="space-y-3">

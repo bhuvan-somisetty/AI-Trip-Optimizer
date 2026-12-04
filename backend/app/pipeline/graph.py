@@ -137,7 +137,18 @@ def modes_text(modes: list[str]) -> str:
     return " or ".join(MODE_WORDS[m][1] for m in modes)
 
 
+NO_HOTEL_FLAG = "No hotel: staying with family or friends, so no stay is in the total"
+
+
+def wants_hotel(request: dict) -> bool:
+    """False when the traveller said they don't need a hotel (staying with family or friends)."""
+    return not preference(request["preferences"], "no_hotel", "noHotel")
+
+
 def search_hotels_into(found: dict, request: dict) -> None:
+    if not wants_hotel(request):
+        found["no_hotel"] = True  # nothing to search: saves the hotel search and its time
+        return
     if request["end_date"] > request["start_date"]:
         try:
             found["hotel_options"] = travel_data.search_hotels(
@@ -268,7 +279,9 @@ def ground_check(state: PipelineState) -> dict:
     floor = cheapest(hotels, stay_price, preferences)
     headroom = request["budget"] - known_fares - (stay_price(floor) if floor else 0)
     hotel, too_dear = None, []
-    if nights > 0 and state.get("hotels_unavailable"):
+    if nights > 0 and state.get("no_hotel"):
+        flags.append(NO_HOTEL_FLAG)
+    elif nights > 0 and state.get("hotels_unavailable"):
         flags.append(state["hotels_unavailable"])
     elif nights > 0:
         hotel, too_dear = choose("stay", hotels, stay_price, preferences, headroom)
@@ -959,7 +972,9 @@ def flight_check(state: PipelineState) -> dict:
             flags.append(f"No return flight from {back} meets the trip's preferences, {no_return}")
 
     hotel = None
-    if nights > 0 and state.get("hotels_unavailable"):
+    if nights > 0 and state.get("no_hotel"):
+        flags.append(NO_HOTEL_FLAG)
+    elif nights > 0 and state.get("hotels_unavailable"):
         flags.append(state["hotels_unavailable"])
     elif nights > 0:
         hotel = pick("stay", hotels, stay_price)

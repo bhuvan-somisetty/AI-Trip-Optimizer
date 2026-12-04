@@ -53,6 +53,8 @@ export type TripFilters = {
   maxNightlyRate: number | null;
   requiredAmenities: string[];
   priority: Priority;
+  /** staying with family or friends: no hotel is searched or booked */
+  noHotel?: boolean;
 };
 
 export type Trip = {

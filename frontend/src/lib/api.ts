@@ -757,6 +757,8 @@ export type JourneyLegResponse = {
   class_fares?: Record<string, number> | null;
   class_fares_label?: string | null;
   class_fares_note?: string | null;
+  /** a train or bus with changes: every vehicle on the way */
+  parts?: { service: string | null; kind: string | null; from: { name: string | null }; to: { name: string | null }; duration_minutes: number | null }[];
 };
 
 export type JourneyResponse = {
@@ -1106,3 +1108,21 @@ export const getWeekendPlan = (
   if (q.to) p.set("to", q.to);
   return call<WeekendPlan>("GET", `/weekend?${p}`, { token, timeoutMs: PLACES_TIMEOUT_MS });
 };
+
+// ---------------------------------------------------------------- fare calendar
+
+export type FareCalendar = {
+  origin: string;
+  destination: string;
+  month: string;
+  days: { date: string; price: number; airline: string | null; transfers: number | null }[];
+  /** the three cheapest days, cheapest first */
+  cheapest: string[];
+  source?: string;
+  note?: string;
+  notice?: string;
+};
+
+/** The cheapest cached flight fare for each day of `month` (YYYY-MM); no live search is spent. */
+export const getFareCalendar = (token: string, origin: string, destination: string, month: string) =>
+  call<FareCalendar>("GET", `/fare-calendar?origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}&month=${month}`, { token });

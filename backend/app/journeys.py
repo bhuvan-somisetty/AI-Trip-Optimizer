@@ -286,6 +286,8 @@ def ground_edge(g: dict, frm: str, to: str) -> Edge | None:
         "link_label": g.get("link_label"),
         "source": g.get("source"),
         "data_label": g.get("data_label"),
+        # Every vehicle on the way (train, then metro...), when there is more than one.
+        "parts": g.get("legs") if (g.get("changes") or 0) > 0 else [],
     }
     return Edge(frm, to, g["kind"], departure, arrival, g.get("fare"), g.get("currency"), leg["stops"], leg)
 

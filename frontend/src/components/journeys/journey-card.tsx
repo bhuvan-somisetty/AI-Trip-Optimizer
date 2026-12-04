@@ -140,6 +140,17 @@ function Leg({ leg }: { leg: JourneyLegResponse }) {
           {leg.duration_minutes !== null && ` · ${minutesLabel(leg.duration_minutes)}`}
           {leg.stops > 0 && ` · ${leg.stops} stop${leg.stops > 1 ? "s" : ""}`}
         </p>
+        {(leg.parts ?? []).length > 1 && (
+          <ol className="space-y-0.5 text-xs text-muted-foreground">
+            {leg.parts!.map((p, i) => (
+              <li key={i}>
+                {i === 0 ? "" : "then "}
+                {p.service ?? p.kind ?? "Transit"}: {p.from.name ?? "?"} → {p.to.name ?? "?"}
+                {p.duration_minutes !== null && ` · ${minutesLabel(p.duration_minutes)}`}
+              </li>
+            ))}
+          </ol>
+        )}
         {leg.layovers.map((l, i) => (
           <p key={i} className="text-xs text-muted-foreground">
             Stop at {l.airport_name ?? l.airport}
