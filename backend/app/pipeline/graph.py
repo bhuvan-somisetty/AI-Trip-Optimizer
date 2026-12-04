@@ -8,6 +8,7 @@ A trip has up to three line items: the outbound flight ("flight"), the return fl
 that passes every rule, and all the money maths is done here in code. A trip by train or bus
 (the trip form's Trains or Buses) has a train or bus in place of each flight (ground_check).
 """
+from concurrent.futures import ThreadPoolExecutor
 import json
 import logging
 import re
@@ -55,13 +56,18 @@ def search_node(state: PipelineState) -> dict:
     by_ground = ground_modes(request["preferences"])
     if by_ground:
         return search_ground_trip(request, by_ground)
-    found = search_flights_trip(request)
     also = compared_ground_modes(request["preferences"])
-    if also:
-        # Compare all: trains and buses are searched too, and check_node books the better way.
-        found["alt_ground"] = search_ground_trip(request, also, hotels=False)
-        if "hotel_options" not in found or (found.get("search_error") and not found["hotel_options"]):
-            search_hotels_into(found, request)
+    if not also:
+        return search_flights_trip(request)
+    # Compare all: trains and buses are searched too (at the same time as the flights), and
+    # check_node books the better way.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        flights = pool.submit(search_flights_trip, request)
+        by_road = pool.submit(search_ground_trip, request, also, False)
+        found, alt = flights.result(), by_road.result()
+    found["alt_ground"] = alt
+    if "hotel_options" not in found or (found.get("search_error") and not found["hotel_options"]):
+        search_hotels_into(found, request)
     return found
 
 
@@ -79,39 +85,33 @@ def search_flights_trip(request: dict) -> dict:
     cabin = request["preferences"].get("cabin_class")
     flex = flexible_days(request["preferences"])
     found: dict = {"flight_options": [], "hotel_options": []}
-    try:
-        found["flight_options"] = travel_data.search_flights(
-            request["origin"],
-            request["destination"],
-            request["start_date"],
-            cabin,
-        )
-    except travel_data.TravelDataError as e:
-        found["search_error"] = str(e)
-        return found
-    if flex:
-        seen = {f["id"] for f in found["flight_options"]}
-        found["flight_options"] += nearby_flights(
-            request["origin"], request["destination"], request["start_date"], cabin, flex, seen
-        )
-    # The return leg is searched like the outbound one. If it can't be found the trip is still
-    # built, with a flag saying the total has no return flight in it.
-    try:
-        found["return_options"] = travel_data.search_flights(
-            request["destination"],
-            request["origin"],
-            request["end_date"],
-            cabin,
-        )
+
+    def one_way(frm: str, to: str, day) -> list[dict]:
+        options = travel_data.search_flights(frm, to, day, cabin)
         if flex:
-            seen = {f["id"] for f in found["return_options"]}
-            found["return_options"] += nearby_flights(
-                request["destination"], request["origin"], request["end_date"], cabin, flex, seen
-            )
-    except travel_data.TravelDataError as e:
-        found["return_options"] = []
-        found["return_unavailable"] = f"Return flight search failed: {e}"
-    search_hotels_into(found, request)
+            options += nearby_flights(frm, to, day, cabin, flex, {f["id"] for f in options})
+        return options
+
+    stay: dict = {"hotel_options": []}
+    # Outbound, return and hotels don't depend on each other, so they're searched at the same time.
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        out = pool.submit(one_way, request["origin"], request["destination"], request["start_date"])
+        back = pool.submit(one_way, request["destination"], request["origin"], request["end_date"])
+        hotels = pool.submit(search_hotels_into, stay, request)
+        try:
+            found["flight_options"] = out.result()
+        except travel_data.TravelDataError as e:
+            found["search_error"] = str(e)
+            return found
+        # If the return can't be found the trip is still built, with a flag saying the total has
+        # no return flight in it.
+        try:
+            found["return_options"] = back.result()
+        except travel_data.TravelDataError as e:
+            found["return_options"] = []
+            found["return_unavailable"] = f"Return flight search failed: {e}"
+        hotels.result()
+    found.update(stay)
     return found
 
 
@@ -165,23 +165,25 @@ def search_ground_trip(request: dict, modes: list[str], hotels: bool = True) -> 
     `hotels` is False: Compare all searches them once, with the flights)."""
     found: dict = {"flight_options": [], "hotel_options": [], "ground_mode": modes,
                    "ground_options": [], "ground_return_options": []}
-    try:
-        found["ground_options"] = [
-            g for g in ground.search_ground(request["origin"], request["destination"], request["start_date"])
-            if g.get("kind") in modes
-        ]
-    except travel_data.TravelDataError as e:
-        found["search_error"] = str(e)
-        return found
-    try:
-        found["ground_return_options"] = [
-            g for g in ground.search_ground(request["destination"], request["origin"], request["end_date"])
-            if g.get("kind") in modes
-        ]
-    except travel_data.TravelDataError as e:
-        found["return_unavailable"] = f"The search for the way back failed: {e}"
+    stay: dict = {"hotel_options": []}
+    # Both ways and the hotels are searched at the same time.
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        out = pool.submit(ground.search_ground, request["origin"], request["destination"], request["start_date"])
+        back = pool.submit(ground.search_ground, request["destination"], request["origin"], request["end_date"])
+        stays = pool.submit(search_hotels_into, stay, request) if hotels else None
+        try:
+            found["ground_options"] = [g for g in out.result() if g.get("kind") in modes]
+        except travel_data.TravelDataError as e:
+            found["search_error"] = str(e)
+            return found
+        try:
+            found["ground_return_options"] = [g for g in back.result() if g.get("kind") in modes]
+        except travel_data.TravelDataError as e:
+            found["return_unavailable"] = f"The search for the way back failed: {e}"
+        if stays:
+            stays.result()
     if hotels:
-        search_hotels_into(found, request)
+        found.update(stay)
     return found
 
 
