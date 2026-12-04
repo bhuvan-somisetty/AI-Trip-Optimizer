@@ -56,13 +56,22 @@ const steps = [
   { id: "review", label: "Review", icon: ClipboardCheck },
 ] as const;
 
+const FOOD: Record<string, string> = { veg: "Vegetarian food", non_veg: "Non-vegetarian food", vegan: "Vegan food", jain: "Jain food" };
+const WITH: Record<string, string> = { solo: "Travelling solo", couple: "Travelling as a couple", family: "Travelling with family", friends: "Travelling with friends", group: "Travelling in a group" };
+
+/** One line for the trip notes from the saved preferences the optimizer has no filter for. */
+function preferenceNotes(p: api.TripPreferences) {
+  const parts = [p.food && FOOD[p.food], p.travel_with && WITH[p.travel_with], p.interests.length ? `Likes ${p.interests.join(", ")}` : null].filter(Boolean);
+  return parts.length ? `Preferences: ${parts.join("; ")}.` : "";
+}
+
 // A traveller with nothing saved yet: every field "ask each time".
 const EMPTY_PREFS: api.TripPreferences = {
   home_city: null, budget_min: null, budget_max: null, trip_days: null, modes: [], priority: null, cabin: null, hotel_style: null,
   min_hotel_rating: null, amenities: [], travel_with: null, interests: [], food: null, auto_apply: true,
 };
 
-const purposes = ["Client meeting", "Conference", "Internal", "Recruitment", "Vendor review", "Audit", "Training", "Marketing event", "Leadership offsite", "Investor relations", "Partnership"];
+const purposes = ["Holiday", "Weekend getaway", "Family visit", "Pilgrimage", "Adventure", "Client meeting", "Conference", "Internal", "Recruitment", "Vendor review", "Audit", "Training", "Marketing event", "Leadership offsite", "Investor relations", "Partnership"];
 
 type Draft = Omit<Trip, "id" | "code" | "status" | "createdAt" | "createdBy">;
 
@@ -129,7 +138,7 @@ export default function PlanningPage() {
       destination: to,
       departDate: toIsoDate(depart),
       returnDate: isDate(askedReturn) && askedReturn! > toIsoDate(depart) ? askedReturn! : toIsoDate(addDays(depart, 3)),
-      purpose: "Client meeting",
+      purpose: "Holiday",
       budget: 0,
       rooms: 1,
       // ?mode=train from the dashboard's or a page's "Plan this trip".
@@ -168,9 +177,15 @@ export default function PlanningPage() {
           ...(prefs.modes.length && !params.get("mode") ? { modes: prefs.modes } : {}),
           ...(prefs.priority ? { priority: prefs.priority } : {}),
           ...(prefs.cabin ? { cabin: prefs.cabin } : {}),
-          ...(prefs.min_hotel_rating ? { minHotelRating: prefs.min_hotel_rating } : {}),
+          ...(prefs.min_hotel_rating
+            ? { minHotelRating: prefs.min_hotel_rating }
+            : prefs.hotel_style
+              ? { minHotelRating: { budget: 3, standard: 3.5, premium: 4.5 }[prefs.hotel_style] }
+              : {}),
           ...(prefs.amenities.length ? { requiredAmenities: prefs.amenities } : {}),
         },
+        // Food, company and interests have no filter of their own: they go to the trip's notes.
+        notes: !preferenceNotes(prefs) || p.notes.includes(preferenceNotes(prefs)) ? p.notes : [p.notes.trim(), preferenceNotes(prefs)].filter(Boolean).join("\n"),
       };
     });
   }
@@ -332,7 +347,7 @@ export default function PlanningPage() {
       <PageHeader
         eyebrow={editing ? `Editing ${editing.code}` : "New trip request"}
         title={editing ? "Update trip request" : "Plan a trip"}
-        description="Tell the optimizer who's travelling, where, and what matters. Every filter below becomes a rule in the Trade-off Ledger."
+        description="Tell the optimizer who's travelling, where, and what matters. Pick a traveller and their saved preferences fill in the rest. Every filter below becomes a rule in the Trade-off Ledger."
       />
 
       {/* How the trip travels: decides what the optimizer books (see TRAVEL_NOTE). */}

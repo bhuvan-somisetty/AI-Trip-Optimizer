@@ -10,11 +10,12 @@ from datetime import datetime, timezone
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
 from app import dishes
 from app.database import get_session
-from app.models import PackageEnquiry, PackageStatus, TravelPackage, User, UserRole
+from app.models import Notification, PackageEnquiry, PackageStatus, TravelPackage, User, UserRole
 from app.preferences import load_preferences
 from app.schemas import (
     EnquiryCreate, EnquiryResponse, EnquiryStatusUpdate, PackageBody, PackageResponse, PackageStatusUpdate,
@@ -22,6 +23,12 @@ from app.schemas import (
 from app.security import get_current_user, require_admin
 
 router = APIRouter(tags=["packages"])
+
+BOOKING_NEWS = {
+    "CONTACTED": "Booking update: the operator is contacting you about {title}",
+    "CONFIRMED": "Booking confirmed: {title}",
+    "CANCELLED": "Booking cancelled: {title}",
+}
 
 SORTS = {"price_asc", "price_desc", "duration", "newest"}
 # Interests that also match these package categories (same as app/notify.py).
@@ -309,9 +316,27 @@ def update_enquiry(
     enquiry = session.get(PackageEnquiry, enquiry_id)
     if enquiry is None:
         raise HTTPException(status_code=404, detail="Enquiry not found")
+    changed = enquiry.status != body.status
     enquiry.status = body.status
     session.add(enquiry)
-    session.commit()
-    session.refresh(enquiry)
     package = session.get(TravelPackage, enquiry.package_id)
+    title = package.title if package else "your package"
+    if changed and body.status in BOOKING_NEWS:
+        # The customer sees it in the bell (and by email with the daily job, when they turned email on).
+        session.add(Notification(
+            user_id=enquiry.user_id, key=f"booking:{enquiry.id}:{body.status}", kind="package",
+            title=BOOKING_NEWS[body.status].format(title=title),
+            body=f"{enquiry.travellers} traveller{'s' if enquiry.travellers > 1 else ''}"
+                 + (f", from {enquiry.starting_point}" if enquiry.starting_point else "") + ". See My bookings for details.",
+            link="/packages/bookings",
+        ))
+    try:
+        session.commit()
+    except IntegrityError:  # the same status was announced before (set back and forth)
+        session.rollback()
+        enquiry = session.get(PackageEnquiry, enquiry_id)
+        enquiry.status = body.status
+        session.add(enquiry)
+        session.commit()
+    session.refresh(enquiry)
     return EnquiryResponse(**enquiry.model_dump(), package_title=package.title if package else None)
