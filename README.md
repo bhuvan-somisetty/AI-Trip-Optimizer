@@ -10,6 +10,10 @@ every option against the budget and the traveler's rules, and composes an itiner
 that says why each alternative won or lost. A human then edits it, tries what-ifs, and approves or rejects it. Nothing is ever booked
 automatically, and every step lands in an **append-only audit trail**.
 
+It also plans the fun part: **festival rush alerts** before fares climb, **tour and trek packages** you can customise and request
+to book, a **weekend planner** that maps out a day or two from where you are, and **saved preferences** so you never fill the same
+form twice.
+
 [![Live](https://img.shields.io/badge/live-ai--trip--optimizer.vercel.app-1a5cff?style=for-the-badge&logo=vercel&logoColor=white)](https://ai-trip-optimizer.vercel.app)
 [![API docs](https://img.shields.io/badge/API-Swagger_docs-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://ai-trip-optimizer-api.vercel.app/docs)
 [![CI](https://img.shields.io/github/actions/workflow/status/bhuvan-somisetty/AI-Trip-Optimizer/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](.github/workflows/ci.yml)
@@ -50,7 +54,7 @@ has to approve the spend, and someone will later ask *why this flight and not th
 
 <div align="center">
 
-| **9 / 9** | **58** | **448 + 112** | **11,818** | **4,007** | **16** |
+| **9 / 9** | **59** | **448 + 112** | **11,818** | **4,007** | **16** |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 | PRD user stories built, stretch included | API endpoints | backend + frontend tests | Indian cities and towns | airports | migrations |
 
@@ -172,6 +176,8 @@ flowchart LR
 - **Weekend planner:** enter your city or use your current location, pick one day or Saturday and Sunday, and optionally where to (say Mysuru). It plans an hour-by-hour day from famous places around you on Wikidata (forts, temples, hills, waterfalls, lakes, zoos, palaces): a sunrise start for a hilltop, km and drive time for every leg, breakfast, lunch and dinner stops, an afternoon-heat warning for open-air stops, sunset, a night stop on two-day plans, a map and a Google Maps route per day. Remove any stop and it plans again without it. Distances are estimates (about 45 km/h, close to a real Brookefield day trip's timings).
 - **Saved preferences:** home city, budget range, usual trip length, transport, priority, hotel style and rating, amenities, who you travel with, favourite kinds of places and food. New trips in the planner start from them, packages are picked to match them, and the planner can save a trip's choices as your preferences.
 - **My Saved:** bookmark destinations, packages and itineraries, and find them again in one place.
+- **My bookings:** every package you asked to book, with its progress: in review, operator contacted, confirmed.
+- **Search everywhere:** the top search (Ctrl K) finds your trips, travellers, packages and any Indian city or town.
 
 ## ✦ Tech stack
 
@@ -197,7 +203,7 @@ flowchart LR
         direction TB
         AU[auth · travelers · trips · what-if · settings · dashboard · audit] --> PL[LangGraph pipeline<br/>search · check · compose]
     end
-    API --> PG[(PostgreSQL · Neon<br/>8 tables)]
+    API --> PG[(PostgreSQL · Neon<br/>13 tables)]
     PL --> SA[SerpApi<br/>Google Flights + Hotels]
     PL --> TP[Travelpayouts<br/>fallback flight fares]
     API --> GT[SerpApi<br/>Google Maps transit]
@@ -274,19 +280,22 @@ AI-Trip-Optimizer/
 ├── backend/                  # FastAPI API
 │   ├── app/
 │   │   ├── pipeline/         # LangGraph graph: search, check, compose, guardrail, edits
-│   │   ├── routers/          # auth, travelers, trips (+ what-if), settings, dashboard, audit
+│   │   ├── routers/          # auth, travelers, trips (+ what-if), settings, dashboard, audit, packages, preferences, saved, notifications, weekend
+│   │   ├── festivals.py      # festival and holiday rush calendar
+│   │   ├── notify.py         # travel alerts (festival rushes, trips not booked, new packages) and their emails
+│   │   ├── weekend.py        # one- or two-day plans from famous places nearby (Wikidata)
 │   │   ├── travel_data.py    # SerpApi (Google Flights, Hotels) and Travelpayouts clients; airports and Indian places
 │   │   ├── ground.py         # trains, buses and ferries from Google Maps transit, with official rail fares
 │   │   ├── journeys.py       # cheaper multi-city routes (multi-criteria Dijkstra)
 │   │   ├── data/             # airports, Indian places, rail fares and distances
 │   │   ├── audit.py          # writes audit events in the caller's transaction
-│   │   └── models.py         # 8 SQLModel tables
-│   ├── alembic/versions/     # 15 migrations
+│   │   └── models.py         # 13 SQLModel tables
+│   ├── alembic/versions/     # 16 migrations
 │   ├── scripts/              # builds the airport and Indian place data
 │   └── tests/                # 448 tests, fixture fares in tests/fixtures
 ├── frontend/                 # Next.js 16 app
 │   └── src/
-│       ├── app/              # dashboard, planning, trips, analytics, audit, travelers, settings
+│       ├── app/              # dashboard, planning, trips, packages (+ bookings, compare, manage), weekend, saved, notifications, analytics, audit, travelers, settings
 │       ├── components/
 │       └── lib/              # API client, mappers, store (tests sit next to the code as *.test.tsx)
 ├── docs/                     # 25 planning, design and evaluation documents
@@ -324,6 +333,11 @@ AI-Trip-Optimizer/
 - [x] Any Indian city or town as a trip end, with its nearest airport, station and bus stand
 - [x] Cheaper routes through other cities, and official Indian Railways fares
 - [x] Dark editorial dashboard and an animated sign-in page
+- [x] Travel alerts for festival and holiday rushes, in the app and by email (daily job)
+- [x] Tour and trek packages: start points, keep or drop features, group discounts, booking requests and My bookings
+- [x] Weekend planner from a city or your location, with km, drive times, meals, sunrise and sunset
+- [x] Saved trip preferences that fill in the planner, and My Saved bookmarks
+- [x] Search across trips, travellers, packages and every Indian city or town
 - [x] Deployed on Vercel + Neon, CI with backend and frontend tests on every pull request
 - [ ] Demo video (due Nov 25)
 - [ ] Usability sessions with 2–3 outside users (kit ready in `docs/25_Usability_Check.md`)
