@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { GitCompareArrows, Luggage, Loader2, Route, Search, Settings2, Sparkles, X } from "lucide-react";
+import { ClipboardList, GitCompareArrows, Luggage, Loader2, Route, Search, Settings2, Sparkles, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -40,10 +40,11 @@ export default function PackagesPage() {
   const router = useRouter();
   const token = s.session?.mode === "api" ? s.session.token : undefined;
   const isAdmin = s.session?.role === "admin";
-  const [text, setText] = useState("");
   const params = useSearchParams();
+  const [text, setText] = useState(() => params.get("q") ?? "");
+  const [places, setPlaces] = useState<string[]>([]);
   // ?category=weekend from the weekend planner's "Weekend packages" link.
-  const [query, setQuery] = useState<PackageQuery>(() => ({ sort: "price_asc", category: (params.get("category") ?? "") as PackageCategory | "" }));
+  const [query, setQuery] = useState<PackageQuery>(() => ({ sort: "price_asc", q: params.get("q") ?? "", category: (params.get("category") ?? "") as PackageCategory | "" }));
   const [budget, setBudget] = useState("");
   const [days, setDays] = useState("");
   const [result, setResult] = useState<{ key: string; items?: TravelPackage[]; error?: string }>();
@@ -65,6 +66,19 @@ export default function PackagesPage() {
       live = false;
     };
   }, [token, key]);
+
+  // Every place that has a package, for the search box's suggestions.
+  useEffect(() => {
+    if (!token) return;
+    let live = true;
+    api.listPackages(token).then(
+      (all) => live && setPlaces([...new Set(all.flatMap((p) => [...p.destination.split(","), p.region].map((x) => x.trim())))].sort()),
+      () => undefined
+    );
+    return () => {
+      live = false;
+    };
+  }, [token]);
 
   useEffect(() => {
     if (!token) return;
@@ -98,6 +112,10 @@ export default function PackagesPage() {
         description="Pilgrimages, beach holidays, hill stations and weekend treks in one place. Compare up to three side by side, save the ones you like, and send an enquiry."
         actions={
           <>
+            <Link href="/packages/bookings" className={buttonVariants({ variant: "outline", size: "lg" })}>
+              <ClipboardList />
+              My bookings
+            </Link>
             <Link href="/weekend" className={buttonVariants({ size: "lg" })}>
               <Route />
               Weekend planner
@@ -146,7 +164,12 @@ export default function PackagesPage() {
         >
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Search a place: Goa, Kedarnath, Kerala, Coorg…" className="h-9 pl-9" aria-label="Search packages by destination" />
+            <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Search a place: Goa, Kedarnath, Kerala, Coorg…" className="h-9 pl-9" aria-label="Search packages by destination" list="package-places" />
+            <datalist id="package-places">
+              {places.map((p) => (
+                <option key={p} value={p} />
+              ))}
+            </datalist>
           </div>
           <Button type="submit" size="lg">
             Search

@@ -76,14 +76,14 @@ describe("AuthCard", () => {
     expect(screen.getByRole("heading", { name: "Create account" })).toBeVisible();
   });
 
-  it("sends the traveller back to the page they came from", async () => {
+  it("always opens the dashboard after signing in", async () => {
     window.history.replaceState(null, "", "/login?next=/trips/t1");
     login.mockResolvedValue(session);
     render(<AuthCard initial="signin" />);
     await userEvent.type(screen.getAllByLabelText("Email address")[0], "b@example.com");
     await userEvent.type(screen.getAllByLabelText("Password")[0], "secret123");
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
-    expect(push).toHaveBeenCalledWith("/trips/t1");
+    expect(push).toHaveBeenCalledWith("/dashboard");
   });
 });
 

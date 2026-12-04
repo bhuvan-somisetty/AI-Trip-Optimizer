@@ -289,10 +289,14 @@ def enquire(package_id: uuid.UUID, body: EnquiryCreate, user: User = Depends(get
 
 
 @router.get("/package-enquiries", response_model=list[EnquiryResponse])
-def list_enquiries(user: User = Depends(get_current_user), session: Session = Depends(get_session)):
+def list_enquiries(
+    mine: bool = Query(False, description="only your own, also for admins (My bookings)"),
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
     """Admins see every enquiry; members see their own."""
     query = select(PackageEnquiry, TravelPackage.title).join(TravelPackage)
-    if user.role != UserRole.admin:
+    if mine or user.role != UserRole.admin:
         query = query.where(PackageEnquiry.user_id == user.id)
     rows = session.exec(query.order_by(PackageEnquiry.created_at.desc())).all()  # type: ignore[attr-defined]
     return [EnquiryResponse(**e.model_dump(), package_title=title) for e, title in rows]

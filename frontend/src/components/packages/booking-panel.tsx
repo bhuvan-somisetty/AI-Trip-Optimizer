@@ -36,7 +36,7 @@ export function BookingPanel({ p, token, name, email }: { p: TravelPackage; toke
   const [start, setStart] = useState<string | null>(p.starting_points[0]?.label ?? null);
   const [removed, setRemoved] = useState<string[]>([]);
   const [added, setAdded] = useState<string[]>([]);
-  const [people, setPeople] = useState(p.travel_types.includes("friends") || p.travel_types.includes("group") ? 4 : 2);
+  const [people, setPeople] = useState(1);
   const [booking, setBooking] = useState(false);
   const price = priceFor(p, start, removed, added, people);
   const nextDeal = p.group_discounts.find((g) => g.min_people > people);
@@ -257,7 +257,7 @@ function BookingDialog({
         added: choice.added,
         message: form.message.trim() || null,
       });
-      toast("Booking request sent", { description: `${p.title} for ${choice.people}, about ${formatInr(sent.estimated_total ?? total)}. You'll be called on ${form.phone.trim()} to confirm.` });
+      toast("Booking request sent", { description: `${p.title} for ${choice.people}, about ${formatInr(sent.estimated_total ?? total)}. Follow it under Packages > My bookings.` });
       onClose();
     } catch (err) {
       setError((err as Error).message);

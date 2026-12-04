@@ -183,8 +183,10 @@ export default function ManagePackagesPage() {
                         <p className="text-xs text-muted-foreground">{timeAgo(e.created_at)}</p>
                       </div>
                       <NativeSelect aria-label="Enquiry status" value={e.status} onChange={(ev) => setEnquiry(e, ev.target.value as Enquiry["status"])} className="w-32">
-                        <option value="NEW">New</option>
+                        <option value="NEW">In review</option>
                         <option value="CONTACTED">Contacted</option>
+                        <option value="CONFIRMED">Confirmed</option>
+                        <option value="CANCELLED">Cancelled</option>
                         <option value="CLOSED">Closed</option>
                       </NativeSelect>
                     </div>

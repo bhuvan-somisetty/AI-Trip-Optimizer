@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Plane } from "lucide-react";
 import { actions, useStore } from "@/lib/store";
 import { useApplyTheme } from "@/components/app/theme";
@@ -10,12 +10,11 @@ import { useApplyTheme } from "@/components/app/theme";
 export function AppGate({ children }: { children: React.ReactNode }) {
   const s = useStore();
   const router = useRouter();
-  const pathname = usePathname();
   useApplyTheme();
 
   useEffect(() => {
-    if (s.hydrated && !s.session) router.replace(`/login?next=${encodeURIComponent(pathname ?? "/dashboard")}`);
-  }, [s.hydrated, s.session, router, pathname]);
+    if (s.hydrated && !s.session) router.replace("/login");
+  }, [s.hydrated, s.session, router]);
 
   // Runs after sign-in and on every app load with a saved API session.
   const apiToken = s.session?.mode === "api" ? s.session.token : undefined;

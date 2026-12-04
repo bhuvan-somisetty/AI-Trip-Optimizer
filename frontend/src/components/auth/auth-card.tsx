@@ -51,8 +51,8 @@ export function AuthCard({ initial }: { initial: AuthMode }) {
     toast(`Welcome${session.name ? `, ${session.name.split(" ")[0]}` : ""}!`, {
       description: session.mode === "api" ? "Signed in with the API." : "Signed in to your workspace.",
     });
-    const next = new URLSearchParams(window.location.search).get("next");
-    router.push(next && next.startsWith("/") ? next : "/dashboard");
+    // Always start on the dashboard, not the page someone was on when they signed out.
+    router.push("/dashboard");
   }
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
