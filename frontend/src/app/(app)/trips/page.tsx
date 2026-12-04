@@ -43,13 +43,13 @@ import type { Trip } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type Tab = "all" | "draft" | "review" | "approved" | "rejected" | "failed";
-const tabs: { value: Tab; label: string; match: (t: Trip) => boolean }[] = [
-  { value: "all", label: "All", match: () => true },
-  { value: "draft", label: "Drafts", match: (t) => t.status === "DRAFT" || t.status === "OPTIMIZING" },
-  { value: "review", label: "Needs review", match: (t) => t.status === "OPTIMIZED" || t.status === "UNDER_REVIEW" },
-  { value: "approved", label: "Approved", match: (t) => t.outcome === "APPROVED" && t.status === "DECIDED" },
-  { value: "rejected", label: "Rejected", match: (t) => t.outcome === "REJECTED" && t.status === "DECIDED" },
-  { value: "failed", label: "Failed", match: (t) => t.status === "OPTIMIZATION_FAILED" },
+const tabs: { value: Tab; label: string; dot: string; match: (t: Trip) => boolean }[] = [
+  { value: "all", label: "All trips", dot: "bg-foreground/40", match: () => true },
+  { value: "review", label: "Under review", dot: "bg-amber-500", match: (t) => t.status === "OPTIMIZED" || t.status === "UNDER_REVIEW" },
+  { value: "approved", label: "Approved", dot: "bg-emerald-500", match: (t) => t.outcome === "APPROVED" && t.status === "DECIDED" },
+  { value: "failed", label: "Failed", dot: "bg-destructive", match: (t) => t.status === "OPTIMIZATION_FAILED" },
+  { value: "rejected", label: "Rejected", dot: "bg-rose-400", match: (t) => t.outcome === "REJECTED" && t.status === "DECIDED" },
+  { value: "draft", label: "Drafts", dot: "bg-sky-400", match: (t) => t.status === "DRAFT" || t.status === "OPTIMIZING" },
 ];
 
 type Sort = "newest" | "departure" | "cost_desc" | "cost_asc" | "budget_desc";
@@ -185,23 +185,26 @@ export default function TripsPage() {
         }
       />
 
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="scrollbar-thin -mx-1 overflow-x-auto px-1">
-          <Segmented
-            aria-label="Filter trips by status"
-            value={tab}
-            onChange={setTab}
-            options={tabs.map((t) => ({
-              value: t.value,
-              label: (
-                <span className="flex items-center gap-1.5 whitespace-nowrap">
-                  {t.label}
-                  <span className="rounded-full bg-foreground/5 px-1.5 text-[11px] tabular-nums">{s.trips.filter(t.match).length}</span>
-                </span>
-              ),
-            }))}
-          />
-        </div>
+      <div role="group" aria-label="Show trips by status" className="scrollbar-thin -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+        {tabs.map((t) => (
+          <button
+            key={t.value}
+            type="button"
+            aria-pressed={tab === t.value}
+            onClick={() => setTab(t.value)}
+            className={cn(
+              "flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors",
+              tab === t.value ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground hover:border-foreground/30 hover:text-foreground"
+            )}
+          >
+            <span className={cn("size-2 rounded-full", tab === t.value ? "bg-primary-foreground" : t.dot)} />
+            {t.label}
+            <span className={cn("rounded-full px-1.5 text-xs tabular-nums", tab === t.value ? "bg-primary-foreground/20" : "bg-foreground/5")}>{s.trips.filter(t.match).length}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-end">
         <div className="flex items-center gap-2">
           <div className="relative flex-1 lg:w-72 lg:flex-none">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
