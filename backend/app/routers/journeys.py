@@ -27,12 +27,13 @@ def parse_modes(modes: str) -> set[str]:
 
 
 def search(origin: str, destination: str, day: date, modes: str, vias: int, value_of_time: float,
-           travellers: int = 1, via_depth: int = 1, return_date: date | None = None, via: str | None = None) -> dict:
+           travellers: int = 1, via_depth: int = 1, return_date: date | None = None, via: str | None = None,
+           cabin: str | None = None) -> dict:
     if day < datetime.now(IST).date():
         raise HTTPException(status_code=422, detail="The date is in the past")
     try:
         return find_journeys(code(origin), code(destination), day, parse_modes(modes), vias, value_of_time,
-                             travellers, via_depth, return_date, via.split(",") if via else None)
+                             travellers, via_depth, return_date, via.split(",") if via else None, cabin)
     except TravelDataError as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
 
@@ -49,12 +50,13 @@ def journeys(
     via_depth: int = Query(1, ge=1, le=2, description="2 also tries two via-cities in a row (more searches)"),
     return_date: date | None = Query(None, description="Also search the way back on this day (doubles the searches)"),
     via: str | None = Query(None, max_length=40, description="Cities to go through, in order, e.g. GOI,BBI (up to 3); replaces the picked via-cities"),
+    cabin: str | None = Query(None, pattern="^(economy|premium_economy|business)$", description="Flight cabin, as the trip asks"),
     user: User = Depends(get_current_user),
 ):
     """Direct and connecting journeys on real departures, with the cheapest direct, cheapest
     connecting, fastest and best-value picks and why each was picked; the way back under
     "return" when return_date is given."""
-    return search(code(origin), code(destination), date, modes, vias, value_of_time, travellers, via_depth, return_date, via)
+    return search(code(origin), code(destination), date, modes, vias, value_of_time, travellers, via_depth, return_date, via, cabin)
 
 
 def code(value: str) -> str:
@@ -75,6 +77,9 @@ def trip_journeys(
 ):
     """The same search for a saved trip's route and first day (and last day with include_return)."""
     # A town is searched as itself: by road or rail directly, and by air through its nearest airport.
+    # The trip's own cabin, so these fares match the trip's.
+    cabin = (trip.preferences or {}).get("cabin_class")
     return search(trip.origin, trip.destination, trip.start_date, modes, vias,
                   value_of_time, travellers,
-                  via_depth, trip.end_date if include_return else None, via)
+                  via_depth, trip.end_date if include_return else None, via,
+                  cabin if cabin in ("economy", "premium_economy", "business") else None)

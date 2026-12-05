@@ -291,3 +291,22 @@ def test_journeys_endpoint_takes_a_town(client, auth_headers, monkeypatch):
     monkeypatch.setattr(journeys, "search_ground", lambda *a, **k: [])
     r = client.get("/journeys", params={"origin": "blr", "destination": "mydukuru", "date": "2027-01-15"}, headers=auth_headers)
     assert r.status_code == 200 and r.json()["journeys"] == []
+
+
+def test_compare_all_and_one_mode_show_the_same_fares(canned):
+    def fares(result, mode):
+        return sorted((j["fare"], j["legs"][0].get("service")) for j in result["journeys"] if j["modes"] == [mode])
+
+    both = journeys.find_journeys("BBI", "BLR", DAY, {"flight", "train"}, vias=0)
+    only_flights = journeys.find_journeys("BBI", "BLR", DAY, {"flight"}, vias=0)
+    only_trains = journeys.find_journeys("BBI", "BLR", DAY, {"train"}, vias=0)
+    assert fares(both, "flight") == fares(only_flights, "flight") and fares(both, "flight")
+    assert fares(both, "train") == fares(only_trains, "train") and fares(both, "train")
+
+
+def test_the_trip_cabin_reaches_every_flight_search(monkeypatch):
+    asked = []
+    monkeypatch.setattr(journeys, "search_flights", lambda frm, to, day, cabin=None: asked.append(cabin) or [])
+    monkeypatch.setattr(journeys, "search_ground", lambda *a, **k: [])
+    journeys.find_journeys("BBI", "BLR", DAY, {"flight"}, vias=0, cabin="premium_economy")
+    assert asked and set(asked) == {"premium_economy"}

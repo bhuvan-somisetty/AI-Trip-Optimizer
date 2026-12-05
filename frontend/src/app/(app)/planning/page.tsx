@@ -858,6 +858,7 @@ export default function PlanningPage() {
                         modes={d.filters.modes ?? ["flight", "train", "bus"]}
                         budget={d.budget}
                         travellers={Math.max(1, d.travelerIds.length)}
+                        cabin={d.filters.cabin}
                       />
                     )}
                     <Field label="What should the optimizer prioritize?">

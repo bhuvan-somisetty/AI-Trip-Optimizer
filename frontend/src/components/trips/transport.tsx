@@ -107,7 +107,7 @@ export function TransportTab({ tripId, search }: { tripId: string; search?: Trip
             {cityName(x.origin)} to {cityName(x.destination)} on {formatDate(x.date, { weekday: "short", day: "numeric", month: "short" })}
           </CardTitle>
           <CardDescription>
-            The fastest of each way to travel, and the one to take. A fare is shown only when it is known.
+            The cheapest of each way to travel (the fastest when no fare is published), the same as Compare every way, and the one to take.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">

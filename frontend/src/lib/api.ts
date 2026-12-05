@@ -839,6 +839,8 @@ export type JourneySearch = {
   returnDate?: string | null;
   /** airport codes to go through, in order (e.g. GOI, BBI); replaces the picked via-cities */
   via?: string[];
+  /** the trip's flight cabin, so the fares match the trip's own */
+  cabin?: "economy" | "premium_economy" | "business";
 };
 
 // Every leg is a live search; with via-cities that is up to a dozen of them.
@@ -851,6 +853,7 @@ function journeyQuery(q: Omit<JourneySearch, "origin" | "destination" | "date">)
   if (q.travellers) params.set("travellers", String(q.travellers));
   if (q.viaDepth) params.set("via_depth", String(q.viaDepth));
   if (q.via?.length) params.set("via", q.via.join(","));
+  if (q.cabin) params.set("cabin", q.cabin);
   return params;
 }
 
