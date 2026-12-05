@@ -582,22 +582,35 @@ def decide_trip(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST, detail="reason is required when outcome is REJECTED"
         )
+    itinerary = saved_itinerary(session, trip)
+    # Approving a trip that is over its budget overrides a blocking flag, so it needs a written
+    # justification that the audit trail keeps; without one the approval is refused.
+    override = body.outcome == DecisionOutcome.APPROVED and itinerary is not None and not itinerary.within_budget
+    if override and body.reason is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(
+                f"This trip is over its budget ({itinerary.total_cost:,.0f} against {trip.budget:,.0f}). "
+                "Add a justification to approve it anyway."
+            ),
+        )
 
     decision = Decision(trip_id=trip.id, decided_by=current_user.id, outcome=body.outcome, reason=body.reason)
     trip.status = TripStatus.DECIDED
     session.add(decision)
     session.add(trip)
-    itinerary = saved_itinerary(session, trip)
     record(
         session, user=current_user, event_type=AuditEventType.DECISION, trip_id=trip.id,
         summary=(
             f"{body.outcome.value.capitalize()} {trip.origin}→{trip.destination}"
+            + (" over budget" if override else "")
             + (f": {body.reason}" if body.reason else "")
         ),
         payload={
             "decision_id": decision.id,
             "outcome": body.outcome,
             "reason": body.reason,
+            "budget_override": override,
             # The itinerary as it stood when decided, in case it's ever edited later.
             "total_cost": itinerary.total_cost if itinerary else None,
             "flight": option_summary(itinerary.flight) if itinerary else None,
