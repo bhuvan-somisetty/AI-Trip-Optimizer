@@ -68,6 +68,12 @@ function preferenceNotes(p: api.TripPreferences) {
   return parts.length ? `Preferences: ${parts.join("; ")}.` : "";
 }
 
+/** Says what stops the form, so Continue never looks dead: a toast, and the list at the top scrolled into view. */
+function showProblem(e: string[]) {
+  toast("Fix this to continue", { description: e.join(" "), variant: "error" });
+  requestAnimationFrame(() => document.getElementById("plan-errors")?.scrollIntoView?.({ behavior: "smooth", block: "center" }));
+}
+
 const purposes = ["Holiday", "Weekend getaway", "Family visit", "Pilgrimage", "Adventure", "Client meeting", "Conference", "Internal", "Recruitment", "Vendor review", "Audit", "Training", "Marketing event", "Leadership offsite", "Investor relations", "Partnership"];
 
 type Draft = Omit<Trip, "id" | "code" | "status" | "createdAt" | "createdBy">;
@@ -308,6 +314,7 @@ export default function PlanningPage() {
           setErrors(e);
           setDir(1);
           setStep(i);
+          showProblem(e);
           return;
         }
       }
@@ -316,6 +323,8 @@ export default function PlanningPage() {
     setDir(to > step ? 1 : -1);
     if (to === 4 && !d.budget && suggestedBudget) up({ budget: suggestedBudget });
     setStep(to);
+    // Start the next step at its top, not wherever the last one was scrolled to.
+    requestAnimationFrame(() => document.getElementById("plan-steps")?.scrollIntoView?.({ behavior: "smooth", block: "start" }));
   }
 
   // Changed a traveller's saved choices for this trip: ask whether to keep the change for next time.
@@ -328,6 +337,7 @@ export default function PlanningPage() {
       if (e.length) {
         setErrors(e);
         setStep(i);
+        showProblem(e);
         return;
       }
     }
@@ -387,7 +397,7 @@ export default function PlanningPage() {
       )}
 
       {/* Stepper */}
-      <nav aria-label="Progress" className="scrollbar-thin -mx-1 overflow-x-auto px-1">
+      <nav id="plan-steps" aria-label="Progress" className="scrollbar-thin -mx-1 scroll-mt-24 overflow-x-auto px-1">
         <ol className="flex min-w-max items-center gap-2">
           {steps.map((st, i) => {
             const done = i < step;
@@ -418,7 +428,7 @@ export default function PlanningPage() {
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="min-w-0 space-y-4">
           {errors.length > 0 && (
-            <div role="alert" className="flex gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+            <div id="plan-errors" role="alert" className="flex gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" />
               <ul className="space-y-0.5">
                 {errors.map((e) => (
@@ -931,6 +941,13 @@ export default function PlanningPage() {
             </motion.div>
           </AnimatePresence>
 
+          {errors.length > 0 && (
+            // The same message as the alert at the top, repeated by the buttons for sighted users only.
+            <p aria-hidden="true" className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+              {errors.join(" ")}
+            </p>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Button variant="outline" size="lg" onClick={() => (step === 0 ? router.back() : go(step - 1))}>
               <ArrowLeft />
