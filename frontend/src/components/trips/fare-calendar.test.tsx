@@ -27,6 +27,18 @@ describe("FareCalendar", () => {
     expect(onPickReturn).toHaveBeenCalledWith("2027-01-15");
   });
 
+  it("any day after the departure can be the return, even without a cached fare", async () => {
+    vi.spyOn(api, "getFareCalendar").mockImplementation(async (_t, origin, destination, month) => ({ origin, destination, month, days, cheapest: [] }));
+    const onPickReturn = vi.fn();
+    render(<FareCalendar token="t" origin="BLR" destination="DEL" value="2027-01-05" roundTrip returnValue={null} onPick={vi.fn()} onPickReturn={onPickReturn} />);
+    await userEvent.click(await screen.findByRole("button", { name: /2027-01-10/ }));
+    await screen.findByText("Now pick your return date");
+    const noFare = await screen.findByRole("button", { name: /2027-01-14: no cached fare/ });
+    expect(noFare).toBeEnabled();
+    await userEvent.click(noFare);
+    expect(onPickReturn).toHaveBeenCalledWith("2027-01-14");
+  });
+
   it("one way: a single tap sets the date", async () => {
     vi.spyOn(api, "getFareCalendar").mockResolvedValue({ origin: "BLR", destination: "DEL", month: "2027-01", days, cheapest: [] });
     const onPick = vi.fn();

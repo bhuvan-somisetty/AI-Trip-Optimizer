@@ -68,10 +68,31 @@ function preferenceNotes(p: api.TripPreferences) {
   return parts.length ? `Preferences: ${parts.join("; ")}.` : "";
 }
 
-/** Says what stops the form, so Continue never looks dead: a toast, and the list at the top scrolled into view. */
+/** The form field each problem is about, so Continue can take the traveller straight to it. */
+const PROBLEM_FIELD: Record<string, string> = {
+  "Select at least one traveler.": "plan-travelers",
+  "Select one traveler: trips saved to the server have a single traveler.": "plan-travelers",
+  "Give the trip a title.": "title",
+  "Choose a departure date.": "depart",
+  "Pick your return date.": "return",
+  "Return date must be after departure.": "return",
+  "Hotel check-out must be after you arrive.": "return",
+  "Set a budget of at least ₹1,000.": "budget",
+};
+
+/** Says what stops the form, so Continue never looks dead: a toast, and the page scrolled to the field to fix. */
 function showProblem(e: string[]) {
   toast("Fix this to continue", { description: e.join(" "), variant: "error" });
-  requestAnimationFrame(() => document.getElementById("plan-errors")?.scrollIntoView?.({ behavior: "smooth", block: "center" }));
+  // Twice: the step with the problem renders first, then its field exists.
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      const field = document.getElementById(PROBLEM_FIELD[e[0]] ?? "") ?? document.getElementById("plan-errors");
+      field?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+      if (field instanceof HTMLInputElement && !field.disabled) field.focus({ preventScroll: true });
+      field?.classList.add("ring-2", "ring-destructive");
+      setTimeout(() => field?.classList.remove("ring-2", "ring-destructive"), 2500);
+    })
+  );
 }
 
 const purposes = ["Holiday", "Weekend getaway", "Family visit", "Pilgrimage", "Adventure", "Client meeting", "Conference", "Internal", "Recruitment", "Vendor review", "Audit", "Training", "Marketing event", "Leadership offsite", "Investor relations", "Partnership"];
@@ -298,7 +319,8 @@ export default function PlanningPage() {
       if (!d.title.trim()) e.push("Give the trip a title.");
       if (d.origin === d.destination) e.push("Origin and destination must differ.");
       if (!d.departDate) e.push("Choose a departure date.");
-      if (roundTrip && (!d.returnDate || d.returnDate <= d.departDate)) e.push("Return date must be after departure.");
+      if (roundTrip && !d.returnDate) e.push("Pick your return date.");
+      else if (roundTrip && d.returnDate! <= d.departDate) e.push("Return date must be after departure.");
       if (checkout && (!d.returnDate || d.returnDate <= d.departDate)) e.push("Hotel check-out must be after you arrive.");
       if (d.rooms < 1) e.push("At least one room is required.");
     }
@@ -466,7 +488,7 @@ export default function PlanningPage() {
                         New traveler
                       </Button>
                     </div>
-                    <div className="grid gap-2 sm:grid-cols-2">
+                    <div id="plan-travelers" className="grid gap-2 rounded-xl sm:grid-cols-2">
                       {filteredTravelers.map((t) => {
                         const on = d.travelerIds.includes(t.id);
                         return (
@@ -616,7 +638,12 @@ export default function PlanningPage() {
                         roundTrip={roundTrip}
                         returnValue={d.returnDate}
                         onPick={(day) => {
-                          // Keep the trip's length when the start day moves; a round trip then asks for the return.
+                          if (roundTrip) {
+                            // The calendar asks for the return next; until then the Return box is empty, so it always matches.
+                            up({ departDate: day, returnDate: null });
+                            return;
+                          }
+                          // One way with a hotel: keep the stay's length when the start day moves.
                           const length = d.returnDate ? nightsBetween(d.departDate, d.returnDate) : 0;
                           up({ departDate: day, returnDate: d.returnDate ? toIsoDate(addDays(new Date(`${day}T00:00:00`), Math.max(1, length))) : d.returnDate });
                         }}
@@ -840,6 +867,7 @@ export default function PlanningPage() {
                         <div className="relative w-56">
                           <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted-foreground">₹</span>
                           <Input
+                            id="budget"
                             inputMode="numeric"
                             className="h-10 pl-7 text-base font-semibold"
                             value={d.budget ? d.budget.toLocaleString("en-IN") : ""}

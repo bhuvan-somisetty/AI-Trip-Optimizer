@@ -76,9 +76,6 @@ export function FareCalendar({
 
   const data = result?.key === key ? result.data : undefined;
   const byDay = new Map((data?.days ?? []).map((d) => [d.date, d]));
-  const prices = (data?.days ?? []).map((d) => d.price);
-  const low = prices.length ? Math.min(...prices) : 0;
-  const high = prices.length ? Math.max(...prices) : 0;
   const [y, m] = month.split("-").map(Number);
   const first = new Date(Date.UTC(y, m - 1, 1));
   const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
@@ -132,9 +129,8 @@ export function FareCalendar({
             {Array.from({ length: daysInMonth }).map((_, i) => {
               const day = `${month}-${String(i + 1).padStart(2, "0")}`;
               const fare = byDay.get(day);
+              // Any day from the earliest allowed on can be picked, with or without a cached fare.
               const tooEarly = back ? day <= earliest : day < earliest;
-              const top = data.cheapest.includes(day);
-              const level = fare && high > low ? (fare.price - low) / (high - low) : 0;
               const isDepart = day === value;
               const isReturn = roundTrip && day === returnValue;
               const between = roundTrip && !!returnValue && day > value && day < returnValue;
@@ -142,30 +138,24 @@ export function FareCalendar({
                 <button
                   key={day}
                   type="button"
-                  disabled={(tooEarly || !fare) && !isDepart && !isReturn}
+                  disabled={tooEarly && !isDepart && !isReturn}
                   onClick={() => pick(day)}
                   aria-pressed={isDepart || isReturn}
-                  aria-label={`${day}${isDepart ? ", departure" : ""}${isReturn ? ", return" : ""}: ${fare ? `${Math.round(fare.price)} rupees${top ? ", one of the cheapest" : ""}` : "no fare"}`}
+                  aria-label={`${day}${isDepart ? ", departure" : ""}${isReturn ? ", return" : ""}: ${fare ? `${Math.round(fare.price)} rupees` : "no cached fare"}`}
                   className={cn(
-                    "flex flex-col items-center rounded-lg border px-0.5 py-1 text-xs transition-colors disabled:opacity-40",
+                    // Colour only for what is picked: departure white, return lime, the days between a faint tint.
+                    "flex flex-col items-center rounded-lg border px-0.5 py-1 text-xs transition-colors disabled:opacity-30",
                     isDepart
                       ? "border-white bg-white font-semibold text-black"
                       : isReturn
                         ? "border-lime-300 bg-lime-300 font-semibold text-black"
                         : between
-                          ? "border-lime-300/30 bg-lime-300/10"
-                          : top
-                            ? "border-emerald-500/60 bg-success/10"
-                            : "hover:border-foreground/30"
+                          ? "border-transparent bg-foreground/[0.06]"
+                          : "hover:border-foreground/40"
                   )}
                 >
                   <span className="font-medium">{i + 1}</span>
-                  <span
-                    className={cn(
-                      "tabular-nums",
-                      isDepart || isReturn ? "text-black" : top ? "font-semibold text-emerald-700 dark:text-success" : level > 0.66 ? "text-destructive" : "text-muted-foreground"
-                    )}
-                  >
+                  <span className={cn("tabular-nums", isDepart || isReturn ? "text-black" : "text-muted-foreground")}>
                     {fare ? shortInr(fare.price) : "–"}
                   </span>
                 </button>
@@ -179,7 +169,6 @@ export function FareCalendar({
                 <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-lime-300" />Return</span>
               </>
             )}
-            <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm border border-emerald-500/60 bg-success/10" />3 cheapest days</span>
             {back && (
               <button type="button" className="font-medium text-primary hover:underline" onClick={() => setPicking("depart")}>
                 Change departure
@@ -187,7 +176,7 @@ export function FareCalendar({
             )}
           </div>
           <p className="text-[11px] text-muted-foreground">
-            Lowest one-way fare per person, {data.origin} → {data.destination}. {data.note}
+            Lowest one-way fare per person, {data.origin} → {data.destination}. &quot;–&quot;: no cached fare yet, you can still pick it. {data.note}
           </p>
         </>
       )}
