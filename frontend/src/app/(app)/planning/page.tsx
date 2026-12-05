@@ -648,6 +648,7 @@ export default function PlanningPage() {
                           up({ departDate: day, returnDate: d.returnDate ? toIsoDate(addDays(new Date(`${day}T00:00:00`), Math.max(1, length))) : d.returnDate });
                         }}
                         onPickReturn={(day) => up({ returnDate: day })}
+                        onClear={() => up({ departDate: "", returnDate: null })}
                       />
                     )}
 
@@ -889,7 +890,7 @@ export default function PlanningPage() {
                         </p>
                       )}
                     </Field>
-                    {apiMode && s.session?.token && d.budget >= 1000 && (
+                    {apiMode && s.session?.token && d.budget >= 1000 && d.departDate && (
                       <BudgetAdvice
                         token={s.session.token}
                         origin={d.origin}
@@ -943,7 +944,7 @@ export default function PlanningPage() {
                     <ReviewRow label="Title" value={d.title} onEdit={() => go(1)} />
                     <ReviewRow label="Travelers" value={selected.map((t) => t.name).join(", ")} onEdit={() => go(0)} />
                     <ReviewRow label="Route" value={`${cityName(d.origin)} → ${cityName(d.destination)}`} onEdit={() => go(1)} />
-                    <ReviewRow label="Dates" value={formatDateRange(d.departDate, roundTrip ? d.returnDate : null)} onEdit={() => go(1)} />
+                    <ReviewRow label="Dates" value={d.departDate ? formatDateRange(d.departDate, roundTrip ? d.returnDate : null) : "Not picked yet"} onEdit={() => go(1)} />
                     {byGround ? (
                       <ReviewRow label="Travel by" value={`${groundLabel} · no flight booked · fare estimated when not published`} onEdit={() => go(2)} />
                     ) : (
@@ -1022,7 +1023,7 @@ export default function PlanningPage() {
                   <p className="text-xs text-white/60">{cityName(d.destination)}</p>
                 </div>
               </div>
-              <p className="mt-3 text-sm text-white/80">{formatDateRange(d.departDate, roundTrip ? d.returnDate : null)}</p>
+              <p className="mt-3 text-sm text-white/80">{d.departDate ? formatDateRange(d.departDate, roundTrip ? d.returnDate : null) : "Pick your dates"}</p>
             </div>
             <CardContent className="space-y-3 p-5 text-sm">
               <SummaryLine label="Travelers" value={selected.length ? `${selected.length} · ${selected.map((t) => t.name.split(" ")[0]).join(", ")}` : "None selected"} />
