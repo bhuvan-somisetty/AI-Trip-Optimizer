@@ -305,9 +305,14 @@ def transport_trip(
     ferries = [o for o in options if o["kind"] == "ferry"]
     fastest = lambda items: min((o for o in items if o["duration_minutes"] is not None),
                                 key=lambda o: o["duration_minutes"], default=None)
+
+    def cheapest(items):
+        # Same rule as every other price summary: the cheapest published fare, else the fastest.
+        priced = [o for o in items if o.get("fare") is not None and o.get("currency") in (None, "INR")]
+        return min(priced, key=lambda o: (o["fare"], o.get("duration_minutes") or 10**6)) if priced else fastest(items)
     cheapest_flight = min((f for f in result["flights"] if f["fare"] is not None), key=lambda f: f["fare"], default=None)
-    rows = [("Flight", flight or cheapest_flight), ("Train", fastest(trains)), ("Bus", fastest(buses)),
-            ("Ferry", fastest(ferries))]
+    rows = [("Flight", cheapest_flight or flight), ("Train", cheapest(trains)), ("Bus", cheapest(buses)),
+            ("Ferry", cheapest(ferries))]
     result["comparison"] = [
         {"mode": mode, "service": o["service"], "departs": o["departs"], "duration_minutes": o["duration_minutes"],
          "fare": o["fare"], "currency": o["currency"], "fare_label": o["fare_label"]}

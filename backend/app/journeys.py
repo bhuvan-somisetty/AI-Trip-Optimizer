@@ -297,12 +297,13 @@ def _distance_km(a: str, b: str) -> float:
     return haversine_m(x["latitude"], x["longitude"], y["latitude"], y["longitude"]) / 1000
 
 
-def search_leg(frm: str, to: str, day: date, modes: set[str], hours: tuple[int, ...]) -> tuple[list[Edge], list[dict]]:
+def search_leg(frm: str, to: str, day: date, modes: set[str], hours: tuple[int, ...],
+               cabin: str | None = None) -> tuple[list[Edge], list[dict]]:
     """All departures for one leg, and what was searched (one SerpApi search per source and hour)."""
     edges, searched = [], []
     if "flight" in modes and has_airport(frm) and has_airport(to):  # a town with no airport is reached by road
         try:
-            flights = search_flights(frm, to, day)
+            flights = search_flights(frm, to, day, cabin)
             edges += [e for e in (flight_edge(f, frm, to) for f in flights) if e]
             searched.append({"from": frm, "to": to, "mode": "flight", "found": len(flights), "error": None})
         except TravelDataError as e:
@@ -437,7 +438,7 @@ def chosen_via_cities(codes: list[str] | None, origin: str, destination: str) ->
 def find_journeys(origin: str, destination: str, day: date, modes: set[str] | None = None,
                   vias: int = DEFAULT_VIAS, value_of_time: float = DEFAULT_VALUE_OF_TIME,
                   travellers: int = 1, via_depth: int = 1, return_date: date | None = None,
-                  via: list[str] | None = None) -> dict:
+                  via: list[str] | None = None, cabin: str | None = None) -> dict:
     """Direct and connecting journeys from `origin` to `destination` (airport codes) leaving on `day`,
     and with `return_date` the same for the way back under "return".
 
@@ -449,15 +450,16 @@ def find_journeys(origin: str, destination: str, day: date, modes: set[str] | No
     if return_date is not None and return_date < day:
         raise TravelDataError("The return date is before the departure date")
     chosen = chosen_via_cities(via, origin.upper(), destination.upper())
-    out = one_way(origin, destination, day, modes, vias, value_of_time, travellers, via_depth, chosen)
+    out = one_way(origin, destination, day, modes, vias, value_of_time, travellers, via_depth, chosen, cabin)
     out["return"] = (one_way(destination, origin, return_date, modes, vias, value_of_time, travellers, via_depth,
-                             chosen[::-1] if chosen else None)
+                             chosen[::-1] if chosen else None, cabin)
                      if return_date else None)
     return out
 
 
 def one_way(origin: str, destination: str, day: date, modes: set[str] | None, vias: int,
-            value_of_time: float, travellers: int, via_depth: int, chosen: list[str] | None = None) -> dict:
+            value_of_time: float, travellers: int, via_depth: int, chosen: list[str] | None = None,
+            cabin: str | None = None) -> dict:
     modes = set(modes or MODES)
     travellers = max(1, min(travellers, MAX_TRAVELLERS))
     if origin not in PLACES or destination not in PLACES:
@@ -480,7 +482,7 @@ def one_way(origin: str, destination: str, day: date, modes: set[str] | None, vi
                 if a != b and _distance_km(origin, a) < _distance_km(origin, b):
                     plan.append((a, b, MIDDLE_LEG_HOURS))
     with ThreadPoolExecutor(max_workers=6) as pool:
-        results = list(pool.map(lambda leg: search_leg(leg[0], leg[1], day, modes, leg[2]), plan))
+        results = list(pool.map(lambda leg: search_leg(leg[0], leg[1], day, modes, leg[2], cabin), plan))
     edges = [e for found, _ in results for e in found]
     searched = [s for _, done in results for s in done]
 

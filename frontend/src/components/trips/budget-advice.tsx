@@ -50,24 +50,26 @@ export function pickForBudget(data: JourneysResponse, budget: number, valueOfTim
  * allows) once the traveller asks, and highlights the best way that fits the budget, with what it
  * leaves for the hotel. Only real fares count; nothing is estimated.
  */
-export function BudgetAdvice({ token, origin, destination, date, returnDate, modes, budget, travellers }: {
+export function BudgetAdvice({ token, origin, destination, date, returnDate, modes, budget, travellers, cabin }: {
   token: string;
   origin: string;
   destination: string;
   date: string;
   returnDate?: string | null;
   modes: JourneyMode[];
+  /** the trip's flight cabin: fares are searched for it, like the trip's own */
+  cabin?: "economy" | "premium_economy" | "business";
   budget: number;
   travellers: number;
 }) {
-  const key = [origin, destination, date, returnDate, modes.join(","), travellers].join("|");
+  const key = [origin, destination, date, returnDate, modes.join(","), travellers, cabin].join("|");
   const [state, setState] = useState<{ key: string; loading?: boolean; data?: JourneysResponse; error?: string }>();
   const current = state?.key === key ? state : undefined;
 
   async function run() {
     setState({ key, loading: true });
     try {
-      const data = await api.searchJourneys(token, { origin, destination, date, returnDate: returnDate || undefined, modes, vias: 0, travellers });
+      const data = await api.searchJourneys(token, { origin, destination, date, returnDate: returnDate || undefined, modes, vias: 0, travellers, cabin });
       setState({ key, data });
     } catch (e) {
       setState({ key, error: (e as Error).message });
