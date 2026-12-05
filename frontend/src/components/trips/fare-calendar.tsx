@@ -33,6 +33,7 @@ export function FareCalendar({
   roundTrip = false,
   returnValue = null,
   onPickReturn,
+  onClear,
 }: {
   token: string;
   origin: string;
@@ -41,13 +42,16 @@ export function FareCalendar({
   onPick: (day: string) => void;
   roundTrip?: boolean;
   returnValue?: string | null;
-  onPickReturn?: (day: string) => void;
+  /** null when the traveller unselects the return */
+  onPickReturn?: (day: string | null) => void;
+  /** unselects both dates, to pick again from the departure */
+  onClear?: () => void;
 }) {
   const [picking, setPicking] = useState<"depart" | "return">("depart");
   const back = roundTrip && picking === "return";
   // The way back's fares come from the reverse route.
   const [from, to] = back ? [destination, origin] : [origin, destination];
-  const [month, setMonth] = useState(value.slice(0, 7));
+  const [month, setMonth] = useState((value || toIsoDate(new Date())).slice(0, 7));
   const key = `${from}|${to}|${month}`;
   const [result, setResult] = useState<{ key: string; data?: FareCalendarData; error?: string }>();
   const today = toIsoDate(new Date());
@@ -64,12 +68,21 @@ export function FareCalendar({
     };
   }, [token, from, to, month, key]);
 
+  function clear() {
+    onClear?.();
+    setPicking("depart");
+  }
+
   function pick(day: string) {
+    // Tapping the picked departure again unselects the dates, to start over.
+    if (day === value) return clear();
     if (!back) {
       onPick(day);
       if (roundTrip) setPicking("return"); // then ask for the way back
       return;
     }
+    // Tapping the picked return again unselects just the return.
+    if (day === returnValue) return onPickReturn?.(null);
     onPickReturn?.(day);
     setPicking("depart");
   }
@@ -174,6 +187,12 @@ export function FareCalendar({
                 Change departure
               </button>
             )}
+            {(value || returnValue) && onClear && (
+              <button type="button" className="font-medium text-primary hover:underline" onClick={clear}>
+                Clear dates
+              </button>
+            )}
+            <span>Tap a picked date again to unselect it.</span>
           </div>
           <p className="text-[11px] text-muted-foreground">
             Lowest one-way fare per person, {data.origin} → {data.destination}. &quot;–&quot;: no cached fare yet, you can still pick it. {data.note}

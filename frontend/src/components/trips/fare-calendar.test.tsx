@@ -47,4 +47,19 @@ describe("FareCalendar", () => {
     expect(onPick).toHaveBeenCalledWith("2027-01-12");
     expect(screen.queryByText("Now pick your return date")).not.toBeInTheDocument();
   });
+
+  it("tapping a picked date again unselects it, and Clear dates starts over", async () => {
+    vi.spyOn(api, "getFareCalendar").mockImplementation(async (_t, origin, destination, month) => ({ origin, destination, month, days, cheapest: [] }));
+    const onClear = vi.fn();
+    const onPickReturn = vi.fn();
+    const { rerender } = render(
+      <FareCalendar token="t" origin="BLR" destination="DEL" value="2027-01-10" roundTrip returnValue="2027-01-15" onPick={vi.fn()} onPickReturn={onPickReturn} onClear={onClear} />
+    );
+    await userEvent.click(await screen.findByRole("button", { name: /2027-01-10, departure/ }));
+    expect(onClear).toHaveBeenCalledTimes(1);
+
+    rerender(<FareCalendar token="t" origin="BLR" destination="DEL" value="2027-01-10" roundTrip returnValue="2027-01-15" onPick={vi.fn()} onPickReturn={onPickReturn} onClear={onClear} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Clear dates" }));
+    expect(onClear).toHaveBeenCalledTimes(2);
+  });
 });
