@@ -328,7 +328,8 @@ class AuditEventResponse(BaseModel):
 
 # ---- saved preferences (GET/PUT /preferences) ---------------------------------------------------
 
-INTERESTS = ("pilgrimage", "beach", "hills", "trek", "adventure", "backwaters", "heritage", "wildlife", "nature", "food", "culture", "nightlife")
+INTERESTS = ("pilgrimage", "beach", "hills", "trek", "adventure", "backwaters", "heritage", "wildlife", "nature", "food", "culture",
+             "nightlife", "sunrise", "waterfalls")
 PACKAGE_CATEGORIES = ("pilgrimage", "beach", "hills", "trek", "adventure", "backwaters", "heritage", "wildlife", "weekend")
 TRAVEL_TYPES = ("solo", "couple", "family", "friends", "group")
 
@@ -343,7 +344,7 @@ class TripPreferences(BaseModel):
     modes: list[Literal["flight", "train", "bus"]] = Field(default_factory=list, max_length=3)
     priority: Literal["cheapest", "balanced", "comfort", "fastest"] | None = None
     cabin: Literal["economy", "premium_economy", "business"] | None = None
-    hotel_style: Literal["budget", "standard", "premium"] | None = None
+    hotel_style: Literal["budget", "standard", "premium", "luxury"] | None = None
     min_hotel_rating: float | None = Field(default=None, ge=3, le=5)
     amenities: list[str] = Field(default_factory=list, max_length=10)
     travel_with: Literal["solo", "couple", "family", "friends", "group"] | None = None

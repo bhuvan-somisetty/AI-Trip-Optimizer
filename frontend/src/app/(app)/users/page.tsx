@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { UserPlus, Search, Pencil, Trash2, Plane, Mail, MapPin, Utensils, Armchair, Users, Lock, Loader2 } from "lucide-react";
+import { UserPlus, Search, Pencil, Trash2, Plane, Mail, MapPin, Utensils, Armchair, Users, Lock, Loader2, SlidersHorizontal } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,7 @@ import { actions, cityName, useStore } from "@/lib/store";
 import { formatCompactInr, initials } from "@/lib/format";
 import { toast } from "@/lib/toast";
 import type { Traveler } from "@/lib/types";
+import { prefsSummary } from "@/components/settings/trip-prefs-fields";
 import { cn } from "@/lib/utils";
 
 const avatarColors = ["bg-sky-600", "bg-orange-500", "bg-emerald-600", "bg-amber-600", "bg-rose-500", "bg-cyan-700", "bg-slate-600"];
@@ -102,6 +103,7 @@ export default function TravelersPage() {
                     <span className="flex items-center gap-1.5"><MapPin className="size-3.5" />{cityName(t.homeCity)}</span>
                     <span className="flex items-center gap-1.5"><Armchair className="size-3.5" />{t.preferences.seat || "No preference"}</span>
                     <span className="col-span-2 flex items-center gap-1.5"><Utensils className="size-3.5" />{t.preferences.dietary || "No dietary notes"}</span>
+                    <span className="col-span-2 flex items-start gap-1.5"><SlidersHorizontal className="mt-0.5 size-3.5 shrink-0" />{prefsSummary(t.preferences.saved) ?? "No trip preferences yet: Edit to add them"}</span>
                   </div>
                   {(t.preferences.preferredAirlines.length > 0 || t.preferences.tags.length > 0) && (
                     <div className="flex flex-wrap gap-1.5">
