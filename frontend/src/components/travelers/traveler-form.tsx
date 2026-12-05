@@ -12,6 +12,8 @@ import { airlines, cities } from "@/lib/catalog";
 import { actions } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import type { Traveler } from "@/lib/types";
+import type { TripPreferences } from "@/lib/api";
+import { EMPTY_PREFS, TripPrefsFields } from "@/components/settings/trip-prefs-fields";
 
 export type TravelerFormValues = Omit<Traveler, "id" | "createdAt">;
 
@@ -37,6 +39,7 @@ export function TravelerForm({
   const [notes, setNotes] = useState(initial?.preferences?.notes ?? "");
   const [preferredAirlines, setPreferredAirlines] = useState<string[]>(initial?.preferences?.preferredAirlines ?? []);
   const [tags, setTags] = useState<string[]>(initial?.preferences?.tags ?? []);
+  const [tripPrefs, setTripPrefs] = useState<TripPreferences>(initial?.preferences?.saved ?? EMPTY_PREFS);
   const [tagInput, setTagInput] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -64,8 +67,8 @@ export function TravelerForm({
           notes: notes || undefined,
           tags,
           preferredAirlines,
-          // Keep the trip preferences saved from the planner; this form doesn't edit them.
-          saved: initial?.preferences?.saved,
+          // Their trip preferences, which fill in every trip planned for them (nothing set: none saved).
+          saved: JSON.stringify({ ...tripPrefs, home_city: null }) === JSON.stringify(EMPTY_PREFS) && !initial?.preferences?.saved ? undefined : { ...tripPrefs, home_city: homeCity || tripPrefs.home_city },
         },
       });
     } finally {
@@ -137,6 +140,20 @@ export function TravelerForm({
             ))}
           </div>
         )}
+      </div>
+
+      <div className="space-y-3 rounded-xl border p-3 sm:col-span-2">
+
+        <div>
+
+          <p className="text-sm font-semibold">Trip preferences</p>
+
+          <p className="text-xs text-muted-foreground">Filled into every trip planned for this traveller. You can still change them per trip.</p>
+
+        </div>
+
+        <TripPrefsFields value={tripPrefs} onChange={(p) => setTripPrefs((x) => ({ ...x, ...p }))} idPrefix="tp" showHome={false} />
+
       </div>
 
       <div className="space-y-2">

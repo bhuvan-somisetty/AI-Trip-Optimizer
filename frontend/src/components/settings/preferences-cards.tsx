@@ -7,34 +7,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ChipToggle, NativeSelect, Switch } from "@/components/ui/fields";
-import { AirportPicker } from "@/components/trips/airport-picker";
+import { TripPrefsFields } from "@/components/settings/trip-prefs-fields";
 import * as api from "@/lib/api";
-import type { Interest, NotifyPreferences, PreferencesResponse, TripPreferences } from "@/lib/api";
-import { amenityOptions } from "@/lib/catalog";
+import type { NotifyPreferences, PreferencesResponse, TripPreferences } from "@/lib/api";
 import { loadAlerts } from "@/lib/alerts";
 import { toast } from "@/lib/toast";
-
-export const interestLabel: Record<Interest, string> = {
-  heritage: "Historical places",
-  nature: "Nature",
-  hills: "Mountains and hill stations",
-  beach: "Beaches",
-  pilgrimage: "Pilgrimage",
-  trek: "Trekking",
-  adventure: "Adventure",
-  backwaters: "Backwaters",
-  wildlife: "Wildlife",
-  culture: "Culture",
-  food: "Food",
-  nightlife: "Nightlife",
-};
-
-export const foodLabel = { any: "No preference", veg: "Vegetarian", non_veg: "Non-vegetarian", vegan: "Vegan", jain: "Jain" } as const;
-
-const numberOrNull = (v: string) => {
-  const n = Number(v.replace(/\D/g, ""));
-  return n > 0 ? n : null;
-};
 
 /**
  * Settings > Trip preferences and Travel alerts (GET/PUT /preferences). Trip preferences fill in
@@ -124,61 +101,10 @@ export function PreferencesCards({ token }: { token: string }) {
             <SlidersHorizontal className="size-4" />
             Default trip preferences
           </CardTitle>
-          <CardDescription>Each traveller can have their own saved preferences: plan a trip for them and press &quot;Save these as their preferences&quot; on the Review step. A traveller without their own starts from these defaults, and packages are picked to match them. Leave a field empty to choose each time.</CardDescription>
+          <CardDescription>Each traveller can have their own preferences (Travelers &gt; Edit). A traveller without their own starts from these defaults, and packages are picked to match them. Leave a field empty to choose each time.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="pref-home">Home city</Label>
-              <AirportPicker id="pref-home" value={trip.home_city ?? ""} onChange={(code) => upT({ home_city: code || null })} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="pref-days">Usual trip length (days)</Label>
-              <Input id="pref-days" inputMode="numeric" placeholder="e.g. 4" value={trip.trip_days ?? ""} onChange={(e) => {
-                  const n = numberOrNull(e.target.value);
-                  upT({ trip_days: n === null ? null : Math.min(60, n) });
-                }} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="pref-bmin">Budget from (₹, whole trip)</Label>
-              <Input id="pref-bmin" inputMode="numeric" placeholder="10,000" value={trip.budget_min?.toLocaleString("en-IN") ?? ""} onChange={(e) => upT({ budget_min: numberOrNull(e.target.value) })} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="pref-bmax">Budget up to (₹, whole trip)</Label>
-              <Input id="pref-bmax" inputMode="numeric" placeholder="15,000" value={trip.budget_max?.toLocaleString("en-IN") ?? ""} onChange={(e) => upT({ budget_max: numberOrNull(e.target.value) })} />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label>Travel by</Label>
-            <ChipToggle
-              selected={trip.modes}
-              onChange={(v) => upT({ modes: v as TripPreferences["modes"] })}
-              options={[
-                { value: "flight", label: "Flights" },
-                { value: "train", label: "Trains" },
-                { value: "bus", label: "Buses" },
-              ]}
-            />
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Select id="pref-priority" label="What matters most" value={trip.priority} onChange={(v) => upT({ priority: v as TripPreferences["priority"] })} options={{ cheapest: "Lowest cost", balanced: "Balanced", comfort: "Comfort", fastest: "Fastest" }} />
-            <Select id="pref-hotel" label="Hotels" value={trip.hotel_style} onChange={(v) => upT({ hotel_style: v as TripPreferences["hotel_style"] })} options={{ budget: "Budget-friendly", standard: "Standard", premium: "Premium" }} />
-            <Select id="pref-rating" label="Lowest hotel rating" value={trip.min_hotel_rating === null ? null : String(trip.min_hotel_rating)} onChange={(v) => upT({ min_hotel_rating: v ? Number(v) : null })} options={{ "3": "3.0+", "3.5": "3.5+", "4": "4.0+", "4.5": "4.5+" }} />
-            <Select id="pref-with" label="Usually travelling" value={trip.travel_with} onChange={(v) => upT({ travel_with: v as TripPreferences["travel_with"] })} options={{ solo: "Solo", couple: "As a couple", family: "With family", friends: "With friends", group: "In a group" }} />
-            <Select id="pref-food" label="Food" value={trip.food} onChange={(v) => upT({ food: v as TripPreferences["food"] })} options={foodLabel} />
-            <Select id="pref-cabin" label="Flight cabin" value={trip.cabin} onChange={(v) => upT({ cabin: v as TripPreferences["cabin"] })} options={{ economy: "Economy", premium_economy: "Premium Economy", business: "Business" }} />
-          </div>
-
-          <div className="space-y-2">
-            <Label>Favourite kinds of places</Label>
-            <ChipToggle selected={trip.interests} onChange={(v) => upT({ interests: v as Interest[] })} options={(Object.keys(interestLabel) as Interest[]).map((i) => ({ value: i, label: interestLabel[i] }))} />
-          </div>
-          <div className="space-y-2">
-            <Label>Hotel must have</Label>
-            <ChipToggle selected={trip.amenities} onChange={(v) => upT({ amenities: v })} options={amenityOptions.map((a) => ({ value: a.id, label: a.label }))} />
-          </div>
+          <TripPrefsFields value={trip} onChange={upT} />
 
           <div className="flex items-center justify-between gap-4 rounded-xl border p-3">
             <div>
@@ -232,22 +158,6 @@ export function PreferencesCards({ token }: { token: string }) {
         </CardContent>
       </Card>
     </>
-  );
-}
-
-function Select({ id, label, value, onChange, options }: { id: string; label: string; value: string | null; onChange: (v: string | null) => void; options: Record<string, string> }) {
-  return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
-      <NativeSelect id={id} value={value ?? ""} onChange={(e) => onChange(e.target.value || null)}>
-        <option value="">Ask each time</option>
-        {Object.entries(options).map(([v, l]) => (
-          <option key={v} value={v}>
-            {l}
-          </option>
-        ))}
-      </NativeSelect>
-    </div>
   );
 }
 

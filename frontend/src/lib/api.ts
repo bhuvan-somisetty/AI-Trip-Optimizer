@@ -877,7 +877,7 @@ export const getNearby = (token: string, lat: number, lon: number, radiusM = 300
 
 // ---------------------------------------------------------------- saved preferences
 
-export type Interest = "pilgrimage" | "beach" | "hills" | "trek" | "adventure" | "backwaters" | "heritage" | "wildlife" | "nature" | "food" | "culture" | "nightlife";
+export type Interest = "pilgrimage" | "beach" | "hills" | "trek" | "adventure" | "backwaters" | "heritage" | "wildlife" | "nature" | "food" | "culture" | "nightlife" | "sunrise" | "waterfalls";
 
 /** Defaults for new trips (GET/PUT /preferences). null or [] = not set: ask each time. */
 export type TripPreferences = {
@@ -888,7 +888,7 @@ export type TripPreferences = {
   modes: TransportMode[];
   priority: "cheapest" | "balanced" | "comfort" | "fastest" | null;
   cabin: "economy" | "premium_economy" | "business" | null;
-  hotel_style: "budget" | "standard" | "premium" | null;
+  hotel_style: "budget" | "standard" | "premium" | "luxury" | null;
   min_hotel_rating: number | null;
   amenities: string[];
   travel_with: "solo" | "couple" | "family" | "friends" | "group" | null;

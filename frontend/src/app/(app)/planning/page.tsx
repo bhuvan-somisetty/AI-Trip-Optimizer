@@ -45,6 +45,8 @@ import { ReachPlan } from "@/components/trips/reach-plan";
 import { BudgetAdvice } from "@/components/trips/budget-advice";
 import { festivalDuring } from "@/lib/festivals";
 import { FareCalendar } from "@/components/trips/fare-calendar";
+import { EMPTY_PREFS } from "@/components/settings/trip-prefs-fields";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import * as api from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -65,12 +67,6 @@ function preferenceNotes(p: api.TripPreferences) {
   const parts = [p.food && FOOD[p.food], p.travel_with && WITH[p.travel_with], p.interests.length ? `Likes ${p.interests.join(", ")}` : null].filter(Boolean);
   return parts.length ? `Preferences: ${parts.join("; ")}.` : "";
 }
-
-// A traveller with nothing saved yet: every field "ask each time".
-const EMPTY_PREFS: api.TripPreferences = {
-  home_city: null, budget_min: null, budget_max: null, trip_days: null, modes: [], priority: null, cabin: null, hotel_style: null,
-  min_hotel_rating: null, amenities: [], travel_with: null, interests: [], food: null, auto_apply: true,
-};
 
 const purposes = ["Holiday", "Weekend getaway", "Family visit", "Pilgrimage", "Adventure", "Client meeting", "Conference", "Internal", "Recruitment", "Vendor review", "Audit", "Training", "Marketing event", "Leadership offsite", "Investor relations", "Partnership"];
 
@@ -181,7 +177,7 @@ export default function PlanningPage() {
           ...(prefs.min_hotel_rating
             ? { minHotelRating: prefs.min_hotel_rating }
             : prefs.hotel_style
-              ? { minHotelRating: { budget: 3, standard: 3.5, premium: 4.5 }[prefs.hotel_style] }
+              ? { minHotelRating: { budget: 3, standard: 3.5, premium: 4.2, luxury: 4.6 }[prefs.hotel_style] }
               : {}),
           ...(prefs.amenities.length ? { requiredAmenities: prefs.amenities } : {}),
         },
@@ -197,29 +193,37 @@ export default function PlanningPage() {
     else if (accountPrefs?.auto_apply && JSON.stringify(accountPrefs) !== JSON.stringify(EMPTY_PREFS)) fillFrom(accountPrefs, "your default preferences");
   }
 
+  // The picked traveller's preferences as this trip has them now.
+  function prefsFromDraft(base: api.TripPreferences): api.TripPreferences {
+    return {
+      ...base,
+      home_city: d.origin,
+      budget_max: d.budget >= 1000 ? d.budget : base.budget_max,
+      budget_min: base.budget_min && d.budget >= 1000 && base.budget_min > d.budget ? null : base.budget_min,
+      trip_days: d.returnDate ? Math.max(1, nightsBetween(d.departDate, d.returnDate) + 1) : base.trip_days,
+      modes: d.filters.modes ?? [],
+      priority: d.filters.priority,
+      cabin: d.filters.cabin,
+      min_hotel_rating: d.filters.minHotelRating,
+      amenities: d.filters.requiredAmenities,
+    };
+  }
+
+  /** True when this trip's choices differ from what the picked traveller has saved. */
+  function changedFromSaved() {
+    const t = s.travelers.find((x) => x.id === d.travelerIds[0]);
+    if (!apiMode || editing || !t) return false;
+    const base = t.preferences.saved ?? accountPrefs ?? EMPTY_PREFS;
+    const key = (p: api.TripPreferences) => JSON.stringify([p.home_city, p.budget_max, p.trip_days, [...p.modes].sort(), p.priority, p.cabin, p.min_hotel_rating, [...p.amenities].sort()]);
+    return key(prefsFromDraft(base)) !== key(base);
+  }
+
   async function saveAsPreferences() {
     const t = s.travelers.find((x) => x.id === d.travelerIds[0]);
     if (!t) return;
     const base = t.preferences.saved ?? accountPrefs ?? EMPTY_PREFS;
-    const days = d.returnDate ? Math.max(1, nightsBetween(d.departDate, d.returnDate) + 1) : base.trip_days;
     try {
-      await actions.updateTraveler(t.id, {
-        preferences: {
-          ...t.preferences,
-          saved: {
-            ...base,
-            home_city: d.origin,
-            budget_max: d.budget >= 1000 ? d.budget : base.budget_max,
-            budget_min: base.budget_min && d.budget >= 1000 && base.budget_min > d.budget ? null : base.budget_min,
-            trip_days: days,
-            modes: d.filters.modes ?? [],
-            priority: d.filters.priority,
-            cabin: d.filters.cabin,
-            min_hotel_rating: d.filters.minHotelRating,
-            amenities: d.filters.requiredAmenities,
-          },
-        },
-      });
+      await actions.updateTraveler(t.id, { preferences: { ...t.preferences, saved: prefsFromDraft(base) } });
       toast(`Saved as ${t.name}'s preferences`, { description: `Pick ${t.name} next time and the trip fills in from these.` });
     } catch (e) {
       toast("Couldn't save preferences", { description: (e as Error).message, variant: "error" });
@@ -307,7 +311,10 @@ export default function PlanningPage() {
     setStep(to);
   }
 
-  async function submit(run: boolean) {
+  // Changed a traveller's saved choices for this trip: ask whether to keep the change for next time.
+  const [askSave, setAskSave] = useState<boolean | null>(null);
+
+  async function submit(run: boolean, asked = false) {
     if (saving) return;
     for (let i = 0; i < 5; i++) {
       const e = validate(i);
@@ -316,6 +323,10 @@ export default function PlanningPage() {
         setStep(i);
         return;
       }
+    }
+    if (!asked && changedFromSaved()) {
+      setAskSave(run);
+      return;
     }
     if (editing) {
       setSaving(true);
@@ -1014,6 +1025,41 @@ export default function PlanningPage() {
           </Card>
         </aside>
       </div>
+
+      <Dialog open={askSave !== null} onOpenChange={(open) => !open && setAskSave(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Keep these changes for next time?</DialogTitle>
+            <DialogDescription>
+              You changed {selected[0]?.name ?? "this traveller"}&apos;s usual choices (budget, dates, transport or hotel) for this trip.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:justify-between">
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={() => {
+                const run = !!askSave;
+                setAskSave(null);
+                void submit(run, true);
+              }}
+            >
+              Only for this trip
+            </Button>
+            <Button
+              size="lg"
+              onClick={async () => {
+                const run = !!askSave;
+                setAskSave(null);
+                await saveAsPreferences();
+                void submit(run, true);
+              }}
+            >
+              Also update {selected[0]?.name ?? "their"}&apos;s preferences
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <TravelerDialog
         open={travelerOpen}

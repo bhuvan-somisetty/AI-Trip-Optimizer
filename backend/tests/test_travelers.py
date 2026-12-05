@@ -127,3 +127,11 @@ def test_traveler_keeps_their_saved_trip_preferences(client, auth_headers):
     assert made.json()["preferences"]["seat"] == "Aisle"
     bad = client.put(f"/traveler/{made.json()['id']}", json={"name": "Asha", "preferences": {"saved": {"modes": ["boat"]}}}, headers=auth_headers)
     assert bad.status_code == 422
+
+
+def test_traveler_preferences_take_the_new_choices(client, auth_headers):
+    saved = {"interests": ["trek", "sunrise", "waterfalls"], "hotel_style": "luxury", "travel_with": "friends"}
+    made = client.post("/traveler", json={"name": "Ravi", "preferences": {"saved": saved}}, headers=auth_headers)
+    assert made.status_code == 201, made.text
+    assert made.json()["preferences"]["saved"]["interests"] == ["trek", "sunrise", "waterfalls"]
+    assert made.json()["preferences"]["saved"]["hotel_style"] == "luxury"
