@@ -310,6 +310,8 @@ export type ItineraryResponse = {
   picked?: ("flight" | "return" | "stay")[];
   /** false for itineraries saved before the backend kept search results: re-optimize to edit */
   editable?: boolean;
+  /** every hotel the run found (up to 30, cheapest first), to choose a different one */
+  hotel_options?: HotelResponse[];
 };
 
 /** What optimize and GET itinerary return; `itinerary` is null and `reason` set when optimization failed. */
@@ -598,6 +600,9 @@ export type TransportResponse = {
   origin: string;
   destination: string;
   date: string;
+  direction?: "out" | "back";
+  /** every flight the optimizer found that day, cheapest first */
+  flights?: TransportFlight[];
   flight: TransportFlightResponse | null;
   trains: GroundOptionResponse[];
   buses: GroundOptionResponse[];
@@ -637,8 +642,23 @@ export type TransportAccess = {
   bus_station: { name: string; km: number } | null;
 };
 
-export const getTransport = (token: string, tripId: string) =>
-  call<TransportResponse>("GET", `/trips/${id(tripId)}/transport`, { token, timeoutMs: PLACES_TIMEOUT_MS });
+/** `back` is the way home on the trip's last day. */
+export const getTransport = (token: string, tripId: string, direction: "out" | "back" = "out") =>
+  call<TransportResponse>("GET", `/trips/${id(tripId)}/transport?direction=${direction}`, { token, timeoutMs: PLACES_TIMEOUT_MS });
+
+/** A flight in the Transport tab's list: every flight the optimizer found that day. */
+export type TransportFlight = {
+  id: string | null;
+  service: string | null;
+  departs: string | null;
+  arrives: string | null;
+  duration_minutes: number | null;
+  stops: number | null;
+  fare: number | null;
+  currency: string | null;
+  cabin_class?: string | null;
+  data_label: string | null;
+};
 
 // ---------------------------------------------------------------- airports (no login needed)
 

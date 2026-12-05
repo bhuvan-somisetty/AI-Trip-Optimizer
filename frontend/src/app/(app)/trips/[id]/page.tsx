@@ -25,6 +25,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { SaveButton } from "@/components/app/save-button";
+import { HotelChoices } from "@/components/trips/hotel-choices";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -421,6 +422,7 @@ export default function TripDetailPage() {
                   <FlightCard flight={it.outbound} label="Outbound" pax={it.travelers} editable={editable} onChange={() => { setLedgerKind("outbound"); setTab("ledger"); }} />
                   {it.return && <FlightCard flight={it.return} label="Return" pax={it.travelers} editable={editable} onChange={() => { setLedgerKind("return"); setTab("ledger"); }} />}
                   {it.stay && <StayCard hotel={it.stay} nights={it.nights} rooms={it.rooms} editable={editable} options={it.ledger.filter((e) => e.kind === "stay").length} onChange={() => { setLedgerKind("stay"); setTab("ledger"); }} />}
+                  {it.stay && <HotelChoices it={it} editable={editable} onChoose={(optionId, name) => swapOption("stay", optionId, name)} />}
                   <Rationale it={it} />
                 </div>
                 <div className="space-y-4">

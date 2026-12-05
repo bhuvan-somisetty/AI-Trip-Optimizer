@@ -97,12 +97,12 @@ export default function PlanningPage() {
   const [dir, setDir] = useState(1);
   const [travelerOpen, setTravelerOpen] = useState(false);
   const [tSearch, setTSearch] = useState("");
-  const [roundTripChoice, setRoundTrip] = useState(editing ? editing.returnDate !== null : true);
+  const [roundTripChoice, setRoundTrip] = useState(editing ? editing.returnDate !== null && !editing.filters.oneWay : true);
   const [errors, setErrors] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   // The API takes one traveler and a [start, end] date pair per trip.
   const apiMode = s.session?.mode === "api";
-  const roundTrip = roundTripChoice || apiMode;
+  const roundTrip = roundTripChoice;
   const cityOptions = cities;
   const [d, setD] = useState<Draft>(() => {
     if (editing) {
@@ -246,7 +246,13 @@ export default function PlanningPage() {
     const metres = metresBetween({ latitude: a.lat, longitude: a.lon }, { latitude: b.lat, longitude: b.lon });
     return metres < 500_000 ? metres / 1000 : null;
   })();
-  const effective: Draft = { ...d, returnDate: roundTrip ? d.returnDate : null };
+  // One way with a hotel still needs a check-out date (the second date), just no way back.
+  const checkout = !roundTrip && apiMode && !d.filters.noHotel;
+  const effective: Draft = {
+    ...d,
+    returnDate: roundTrip || checkout ? d.returnDate : null,
+    filters: { ...d.filters, oneWay: !roundTrip },
+  };
   // Festival and holiday rush (Diwali, Christmas...): direct fares climb, so point at cheaper routes.
   const rush = d.departDate ? festivalDuring(d.departDate, effective.returnDate) : null;
 
@@ -287,6 +293,7 @@ export default function PlanningPage() {
       if (d.origin === d.destination) e.push("Origin and destination must differ.");
       if (!d.departDate) e.push("Choose a departure date.");
       if (roundTrip && (!d.returnDate || d.returnDate <= d.departDate)) e.push("Return date must be after departure.");
+      if (checkout && (!d.returnDate || d.returnDate <= d.departDate)) e.push("Hotel check-out must be after you arrive.");
       if (d.rooms < 1) e.push("At least one room is required.");
     }
     if (i === 4 && (!d.budget || d.budget < 1000)) e.push("Set a budget of at least ₹1,000.");
@@ -352,7 +359,7 @@ export default function PlanningPage() {
   }
 
   const filteredTravelers = s.travelers.filter((t) => `${t.name} ${t.department} ${t.email}`.toLowerCase().includes(tSearch.toLowerCase()));
-  const nights = roundTrip && d.returnDate ? nightsBetween(d.departDate, d.returnDate) : 1;
+  const nights = (roundTrip || checkout) && d.returnDate ? nightsBetween(d.departDate, d.returnDate) : 1;
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
@@ -514,15 +521,16 @@ export default function PlanningPage() {
                           ))}
                         </NativeSelect>
                       </div>
-                      {!apiMode && (
+                      {(
+
                         <div className="space-y-2">
                           <Label>Trip type</Label>
                           <Segmented
                             value={roundTrip ? "round" : "oneway"}
                             onChange={(v) => setRoundTrip(v === "round")}
                             options={[
-                              { value: "round", label: "Round trip" },
-                              { value: "oneway", label: "One-way" },
+                              { value: "round", label: "Round trip (going and coming back)" },
+                              { value: "oneway", label: "One way" },
                             ]}
                           />
                         </div>
@@ -578,8 +586,8 @@ export default function PlanningPage() {
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="return">Return</Label>
-                        <Input id="return" type="date" disabled={!roundTrip} min={d.departDate} value={roundTrip ? d.returnDate ?? "" : ""} onChange={(e) => up({ returnDate: e.target.value })} />
+                        <Label htmlFor="return">{roundTrip ? "Return" : checkout ? "Hotel check-out" : "Return (one way: none)"}</Label>
+                        <Input id="return" type="date" disabled={!roundTrip && !checkout} min={d.departDate} value={roundTrip || checkout ? d.returnDate ?? "" : ""} onChange={(e) => up({ returnDate: e.target.value })} />
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="rooms">Hotel rooms</Label>
@@ -587,22 +595,7 @@ export default function PlanningPage() {
                       </div>
                     </div>
 
-                    <div className="space-y-2">
-                      <Label>Do you need a hotel?</Label>
-                      <Segmented
-                        value={d.filters.noHotel ? "no" : "yes"}
-                        onChange={(v) => upF({ noHotel: v === "no" })}
-                        options={[
-                          { value: "yes", label: "Yes, find me hotels" },
-                          { value: "no", label: "No, staying with family or friends" },
-                        ]}
-                      />
-                      <p className="text-xs text-muted-foreground">
-                        {d.filters.noHotel
-                          ? "No hotel is searched or booked; the budget goes to travel only."
-                          : "You'll see the hotels found and can pick a different one on the trip page."}
-                      </p>
-                    </div>
+                    <HotelQuestion noHotel={!!d.filters.noHotel} onChange={(v) => upF({ noHotel: v })} />
 
                     {apiMode && token && modes.includes("flight") && d.origin !== d.destination && (
                       <FareCalendar
@@ -792,11 +785,8 @@ export default function PlanningPage() {
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-6">
-                    {d.filters.noHotel ? (
-                      <p className="text-sm text-muted-foreground">
-                        No hotel needed: you said you&apos;re staying with family or friends. Change it on Trip details if that changes.
-                      </p>
-                    ) : (
+                    <HotelQuestion noHotel={!!d.filters.noHotel} onChange={(v) => upF({ noHotel: v })} />
+                    {d.filters.noHotel ? null : (
                     <>
                     <Field label={`Minimum guest rating: ${d.filters.minHotelRating.toFixed(1)}+`}>
                       <Range min={3} max={4.8} step={0.1} value={d.filters.minHotelRating} onChange={(v) => upF({ minHotelRating: v })} aria-label="Minimum hotel rating" />
@@ -1120,6 +1110,25 @@ function FeasRow({ label, n }: { label: string; n: number[] }) {
       <div className="h-1.5 overflow-hidden rounded-full bg-muted">
         <div className={cn("h-full rounded-full transition-all", ok === 0 ? "bg-destructive" : "bg-primary")} style={{ width: `${total ? (ok / total) * 100 : 0}%` }} />
       </div>
+    </div>
+  );
+}
+
+function HotelQuestion({ noHotel, onChange }: { noHotel: boolean; onChange: (noHotel: boolean) => void }) {
+  return (
+    <div className="space-y-2">
+      <Label>Do you need a hotel?</Label>
+      <Segmented
+        value={noHotel ? "no" : "yes"}
+        onChange={(v) => onChange(v === "no")}
+        options={[
+          { value: "yes", label: "Yes, find me hotels" },
+          { value: "no", label: "No, staying with family or friends" },
+        ]}
+      />
+      <p className="text-xs text-muted-foreground">
+        {noHotel ? "No hotel is searched or booked; the budget goes to travel only." : "You'll see every hotel found and can pick your own on the trip page."}
+      </p>
     </div>
   );
 }

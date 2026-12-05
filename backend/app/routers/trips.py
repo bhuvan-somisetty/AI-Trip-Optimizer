@@ -175,6 +175,9 @@ def update_trip(
     return trip
 
 
+MAX_HOTEL_CHOICES = 30
+
+
 def trip_result(trip: Trip, itinerary: Itinerary | None) -> dict:
     return {
         "status": trip.status,
@@ -191,6 +194,11 @@ def trip_result(trip: Trip, itinerary: Itinerary | None) -> dict:
             "rationale": itinerary.rationale,
             "picked": itinerary.picked or [],
             "editable": itinerary.search_results is not None,
+            # Every hotel the run found, cheapest first, so the traveller can pick their own.
+            "hotel_options": sorted(
+                (itinerary.search_results or {}).get("hotel_options") or [],
+                key=lambda h: h.get("price_per_night") or 0,
+            )[:MAX_HOTEL_CHOICES],
         },
         "tradeoff_ledger": itinerary.tradeoff_ledger if itinerary else [],
         "reason": trip.failure_reason,

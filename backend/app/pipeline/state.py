@@ -63,6 +63,7 @@ class PipelineState(TypedDict, total=False):
     hotel_options: list[dict]  # written by search_node
     search_error: str  # written by search_node when a live search couldn't run
     hotels_unavailable: str  # written by search_node when no live hotel provider is configured
+    one_way: bool  # a one-way trip: no way back searched or booked
     no_hotel: bool  # the traveller needs no hotel (staying with family or friends): none searched or booked
     # A trip by train or bus (the trip form's Trains or Buses), written by search_node:
     ground_mode: list[str]  # "train" and/or "bus"

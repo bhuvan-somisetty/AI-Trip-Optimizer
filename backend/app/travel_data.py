@@ -291,6 +291,12 @@ def search_flights(origin: str, destination: str, day: date, cabin_class: str | 
             flights = _google_flights(origin, destination, day, cabin_class)
             if flights:
                 return flights
+            if cabin_class and cabin_class != "economy":
+                # No seats in the asked-for cabin that day: economy is better than no flight at all.
+                # Marked, so the check lets it through and the trip says what happened.
+                flights = _google_flights(origin, destination, day, "economy")
+                if flights:
+                    return [{**f, "cabin_fallback": cabin_class} for f in flights]
         except TravelDataError as e:
             google_error = e
             logger.warning("Google Flights search failed: %s", e)

@@ -79,6 +79,9 @@ def option(direction: dict, index: int) -> dict | None:
         # ends in Delhi); `legs` keeps every part.
         "from": _stop(legs[0].get("start_stop")),
         "to": _stop(legs[-1].get("end_stop")),
+        # The main vehicle's own stops: its official fare is looked up between these.
+        "main_from": _stop(main.get("start_stop")),
+        "main_to": _stop(main.get("end_stop")),
         "departs": (direction.get("start_time") or "").replace(" ", " ") or None,
         "arrives": (direction.get("end_time") or "").replace(" ", " ") or None,
         "duration_minutes": _minutes(direction.get("duration")),
@@ -156,9 +159,15 @@ def provider_link(route: dict, country: str) -> dict:
 def with_official_fares(route: dict, country: str) -> dict:
     """An Indian train without a change: its official fare per class, and the Sleeper fare (Second
     sitting under 200 km) as its fare when Google gave none. Anything else is left as it is."""
-    if route.get("kind") != "train" or country != "IN" or route.get("changes"):
+    if route.get("kind") != "train" or country != "IN":
         return route
-    found = official_fares(route.get("service"), route["from"].get("code"), route["to"].get("code"))
+    # A change between two long trains can't be priced as one; a short metro or local ride can.
+    long_legs = [leg for leg in route.get("legs") or [] if (leg.get("duration_minutes") or 0) >= 90]
+    if route.get("changes") and len(long_legs) != 1:
+        return route
+    # With a metro or local ride before or after, the fare is the main train's own (it's the bulk of it).
+    frm, to = route.get("main_from") or route["from"], route.get("main_to") or route["to"]
+    found = official_fares(route.get("service"), frm.get("code"), to.get("code"))
     if not found["fares"]:
         return {**route, "class_fares": None, "class_fares_note": found["reason"]}
     out = {**route, "class_fares": found["fares"], "class_fares_label": found["label"],
