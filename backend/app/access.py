@@ -33,6 +33,10 @@ def town(code: str) -> dict | None:
     airport = AIRPORTS.get(code)
     if not airport or airport["country"] != "IN":
         return None
+    # The airport's own city first (DEL is New Delhi, not Gurugram next to the runway), when we know it.
+    named = [p for p in INDIA_PLACES.values() if p["city"].lower() == (airport.get("city") or "").lower()]
+    if named:
+        return max(named, key=lambda p: p["population"])
     served = [p for p in INDIA_PLACES.values() if p["airport_code"] == code and "flight" in p["serves"]]
     return max(served, key=lambda p: p["population"], default=None)
 

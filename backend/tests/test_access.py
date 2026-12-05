@@ -135,3 +135,10 @@ def test_budget_pick_without_travel_times_takes_the_cheapest_that_fits():
     rows = [{"mode": "Flight", "fare": 6000, "duration_minutes": None}, {"mode": "Train", "fare": 900, "duration_minutes": None}]
     pick = explore.budget_pick(_Trip(25000), None, rows)
     assert pick["mode"] == "Train" and pick["fits"] and pick["hotel"] == 0
+
+
+def test_an_airport_city_is_the_city_itself_not_the_town_by_the_runway():
+    from app.access import plan, town
+    assert town("DEL")["city"] == "New Delhi"  # not Gurugram, next to the airport
+    routes = {r["mode"]: r["title"] for r in plan("BLR", "DEL")["routes"]}
+    assert "Gurgaon" not in routes["train"] and "New Delhi" in routes["train"]
