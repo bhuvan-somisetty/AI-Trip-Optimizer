@@ -613,11 +613,14 @@ export default function PlanningPage() {
                         origin={d.origin}
                         destination={d.destination}
                         value={d.departDate}
+                        roundTrip={roundTrip}
+                        returnValue={d.returnDate}
                         onPick={(day) => {
-                          // Keep the trip's length when the start day moves.
+                          // Keep the trip's length when the start day moves; a round trip then asks for the return.
                           const length = d.returnDate ? nightsBetween(d.departDate, d.returnDate) : 0;
                           up({ departDate: day, returnDate: d.returnDate ? toIsoDate(addDays(new Date(`${day}T00:00:00`), Math.max(1, length))) : d.returnDate });
                         }}
+                        onPickReturn={(day) => up({ returnDate: day })}
                       />
                     )}
 
