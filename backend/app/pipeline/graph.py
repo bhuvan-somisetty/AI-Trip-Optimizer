@@ -517,17 +517,22 @@ def choose(kind: str, options: list[dict], price_of, preferences: dict, headroom
 
 
 WHY_BY_PRIORITY = {
-    ("balanced", "flight"): "best balance of price and travel time that meets every trip preference and fits the budget",
-    ("balanced", "stay"): "best balance of price and guest rating that meets every trip preference and fits the budget",
-    ("comfort", "flight"): "fewest stops that meets every trip preference and fits the budget",
-    ("comfort", "stay"): "best-rated hotel that meets every trip preference and fits the budget",
-    ("fastest", "flight"): "shortest flight that meets every trip preference and fits the budget",
+    ("balanced", "flight"): "best balance of price and travel time that meets every trip preference",
+    ("balanced", "stay"): "best balance of price and guest rating that meets every trip preference",
+    ("comfort", "flight"): "fewest stops that meets every trip preference",
+    ("comfort", "stay"): "best-rated hotel that meets every trip preference",
+    ("fastest", "flight"): "shortest flight that meets every trip preference",
 }
 
 
-def why_chosen(preferences: dict, kind: str) -> str:
+def why_chosen(preferences: dict, kind: str, within_budget: bool = True) -> str:
+    # "fits the budget" only when the total really does; an over-budget trip saying it would
+    # contradict its own budget flag two sentences later.
     group = "stay" if kind == "stay" else "flight"
-    return WHY_BY_PRIORITY.get((trip_priority(preferences), group), WHY_CHOSEN)
+    why = WHY_BY_PRIORITY.get((trip_priority(preferences), group))
+    if why is None:
+        return WHY_CHOSEN
+    return f"{why} and fits the budget" if within_budget else why
 
 
 def parse_time(value: str | None) -> datetime | None:
@@ -1129,13 +1134,13 @@ def build_ledger(state: PipelineState) -> list[dict]:
             ledger += ledger_entries(
                 "stay", state["hotel_options"], check["hotel"], lambda h: h["price_per_night"] * nights,
                 hotel_label, rejections(check, "stay"), picked="stay" in picked,
-                priority=trip_priority(preferences), why=why_chosen(preferences, "stay"),
+                priority=trip_priority(preferences), why=why_chosen(preferences, "stay", check["within_budget"]),
                 too_dear=check.get("too_dear", {}).get("stay", []),
             )
         return ledger
     ranking = lambda kind: {
         "priority": trip_priority(preferences),
-        "why": why_chosen(preferences, kind),
+        "why": why_chosen(preferences, kind, check["within_budget"]),
         "too_dear": check.get("too_dear", {}).get(kind, []),
     }
     ledger = ledger_entries(
@@ -1208,7 +1213,7 @@ def rationale_facts(state: PipelineState) -> dict:
         "flight": ground_fact(check["flight"], len(state.get("ground_options", []))) if by_ground else {
             "option": flight_label(check["flight"]),
             "price": rupees(check["flight"]["price"]),
-            "why_chosen": WHY_PICKED if "flight" in picked else why_chosen(request["preferences"], "flight"),
+            "why_chosen": WHY_PICKED if "flight" in picked else why_chosen(request["preferences"], "flight", check["within_budget"]),
             "options_compared": len(state["flight_options"]),
         },
         "return_flight": None
@@ -1217,7 +1222,7 @@ def rationale_facts(state: PipelineState) -> dict:
         else {
             "option": flight_label(return_flight),
             "price": rupees(return_flight["price"]),
-            "why_chosen": WHY_PICKED if "return" in picked else why_chosen(request["preferences"], "return"),
+            "why_chosen": WHY_PICKED if "return" in picked else why_chosen(request["preferences"], "return", check["within_budget"]),
             "options_compared": len(state.get("return_options", [])),
         },
         "hotel": None
@@ -1227,7 +1232,7 @@ def rationale_facts(state: PipelineState) -> dict:
             "price_per_night": rupees(hotel["price_per_night"]),
             "nights": check["nights"],
             "stay_cost": rupees(hotel["price_per_night"] * check["nights"]),
-            "why_chosen": WHY_PICKED if "stay" in picked else why_chosen(request["preferences"], "stay"),
+            "why_chosen": WHY_PICKED if "stay" in picked else why_chosen(request["preferences"], "stay", check["within_budget"]),
             "options_compared": len(state["hotel_options"]),
         },
         "total_cost": rupees(check["total_cost"]),
