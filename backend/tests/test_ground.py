@@ -152,8 +152,9 @@ def test_transport_compares_the_flight_with_the_fastest_train_and_bus(client, au
     assert [b["operator"] for b in body["buses"]] == ["FlixBus"] and body["ferries"] == []
     modes = {row["mode"]: row for row in body["comparison"]}
     assert list(modes) == ["Flight", "Train", "Bus"]
-    assert modes["Train"]["service"] == "12015 Daurai Shatabdi Express"  # the fastest train, 240 min
-    assert modes["Train"]["fare"] is None and modes["Train"]["fare_label"] == "Not available"
+    # Like every price summary: the cheapest published fare (the Shatabdi is faster but has none).
+    assert modes["Train"]["service"] == "19702 Sainik Express"
+    assert modes["Train"]["fare"] is not None
 
 
 def test_transport_works_before_the_trip_is_optimized(client, auth_headers, trip_payload, serp):
