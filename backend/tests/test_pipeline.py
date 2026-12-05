@@ -428,6 +428,23 @@ def test_ledger_explains_priority_choices():
     assert comfort["HT-BASIC"].startswith("Lower rated: 3.6 vs 4.9 for HT-LUXE")
 
 
+def test_ledger_says_fits_the_budget_only_when_it_does():
+    assert priority_ledger("fastest")["FL-FAST"].endswith("and fits the budget")
+    # Even the cheapest pick (7,000) is over a 5,000 budget: the winner can't claim to fit it.
+    over = priority_ledger("fastest", budget=5000.0)
+    assert "fits the budget" not in over["FL-SLOW"]
+    assert over["FL-SLOW"].startswith("Shortest flight")
+
+
+def test_over_budget_rationale_never_claims_to_fit_the_budget():
+    request = {**REQUEST, "budget": 5000.0, "preferences": {"priority": "fastest"}}
+    state = {"request": request, "flight_options": PRIORITY_FLIGHTS, "hotel_options": PRIORITY_HOTELS}
+    state.update(check_node(state))
+    text = graph.template_rationale(graph.rationale_facts(state))
+    assert "fits the budget" not in text
+    assert "over budget" in text
+
+
 def test_ledger_says_when_the_budget_blocked_a_better_option():
     ledger = priority_ledger("comfort", budget=9000.0)
     assert ledger["HT-LUXE"].startswith("Budget: ranks higher but costs")
