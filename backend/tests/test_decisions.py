@@ -1,11 +1,12 @@
 import uuid
 
 import pytest
+from sqlmodel import select
 
 import app.pipeline.graph as graph
 from app.database import get_session
 from app.main import app
-from app.models import Trip, TripStatus
+from app.models import AuditEvent, AuditEventType, Itinerary, Trip, TripStatus
 
 
 @pytest.fixture(autouse=True)
@@ -93,6 +94,47 @@ def test_reject_without_reason_is_400(client, auth_headers, optimized_trip, reas
 def test_approve_can_carry_a_note(client, auth_headers, optimized_trip):
     body = decide(client, auth_headers, optimized_trip, "APPROVED", "Cheapest fit").json()
     assert body["reason"] == "Cheapest fit"
+
+
+def make_over_budget(db, trip_id):
+    itinerary = db.exec(select(Itinerary).where(Itinerary.trip_id == uuid.UUID(trip_id))).one()
+    itinerary.within_budget = False
+    db.add(itinerary)
+    db.commit()
+
+
+@pytest.mark.parametrize("reason", [None, "", "   "])
+def test_approve_over_budget_without_justification_is_400(client, auth_headers, optimized_trip, db, reason):
+    make_over_budget(db, optimized_trip)
+    response = decide(client, auth_headers, optimized_trip, "APPROVED", reason)
+    assert response.status_code == 400
+    assert "over its budget" in response.json()["detail"]
+    assert "Add a justification" in response.json()["detail"]
+    assert trip_status(client, auth_headers, optimized_trip) == "OPTIMIZED"
+
+
+def test_approve_over_budget_with_justification_is_audited_as_override(client, auth_headers, optimized_trip, db):
+    make_over_budget(db, optimized_trip)
+    body = decide(client, auth_headers, optimized_trip, "APPROVED", "Client visit can't move").json()
+    assert body["outcome"] == "APPROVED" and body["reason"] == "Client visit can't move"
+    event = db.exec(
+        select(AuditEvent).where(AuditEvent.trip_id == uuid.UUID(optimized_trip), AuditEvent.event_type == AuditEventType.DECISION)
+    ).one()
+    assert event.payload["budget_override"] is True
+    assert "over budget" in event.summary
+
+
+def test_reject_over_budget_needs_only_the_usual_reason(client, auth_headers, optimized_trip, db):
+    make_over_budget(db, optimized_trip)
+    assert decide(client, auth_headers, optimized_trip, "REJECTED", "Too expensive").status_code == 200
+
+
+def test_approve_within_budget_is_not_an_override(client, auth_headers, optimized_trip, db):
+    decide(client, auth_headers, optimized_trip, "APPROVED")
+    event = db.exec(
+        select(AuditEvent).where(AuditEvent.trip_id == uuid.UUID(optimized_trip), AuditEvent.event_type == AuditEventType.DECISION)
+    ).one()
+    assert event.payload["budget_override"] is False
 
 
 @pytest.mark.parametrize(
