@@ -87,9 +87,10 @@ function Segmented<T extends string | number>({
           className={cn(
             "rounded-md font-medium transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
             size === "sm" ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-sm",
+            // The chosen one is filled with the accent colour, so it's obvious which is picked.
             value === o.value
-              ? "bg-background text-foreground shadow-sm dark:bg-card"
-              : "text-muted-foreground hover:text-foreground"
+              ? "bg-primary text-primary-foreground shadow-sm shadow-primary/30"
+              : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
           )}
         >
           {o.label}
