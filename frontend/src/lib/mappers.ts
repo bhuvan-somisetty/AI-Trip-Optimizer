@@ -1,4 +1,4 @@
-import type { AirportResponse, AuditEventResponse, LocationResponse, FlightResponse, LedgerEntryResponse, PolicyBody, PolicyResponse, TravelerBody, TravelerResponse, TripBody, TripResponse, TripResultResponse } from "./api";
+import type { AirportResponse, AuditEventResponse, LocationResponse, FlightResponse, HotelResponse, LedgerEntryResponse, PolicyBody, PolicyResponse, TravelerBody, TravelerResponse, TripBody, TripResponse, TripResultResponse } from "./api";
 import type { City } from "./catalog";
 import { formatInr } from "./format";
 import type { AuditEvent, CabinClass, ConstraintIssue, Flight, Hotel, Itinerary, LedgerEntry, Policy, Traveler, Trip, TripFilters } from "./types";
@@ -71,7 +71,8 @@ export function fromTrip(t: TripInput, createdAt: string): TripBody {
     traveler_id: travelerId,
     origin: t.origin,
     destination: t.destination,
-    dates: [t.departDate, t.returnDate],
+    // One way without a hotel ends the day it starts; the server books no way back for one-way trips.
+    dates: [t.departDate, t.returnDate ?? t.departDate],
     budget: t.budget,
     preferences: {
       title: t.title,
@@ -252,28 +253,12 @@ export function toItinerary(r: TripResultResponse, trip: Trip, opts: { runMs?: n
   const back = it.return_flight ?? null;
   const h = it.hotel;
   const savings = typeof it.savings === "number" ? it.savings : null;
-  const stay: Hotel | null = h
-    ? {
-        id: h.id,
-        city: h.city,
-        name: h.name,
-        area: orUndefined(h.address),
-        pricePerNight: h.price_per_night,
-        rating: orUndefined(h.rating),
-        stars: orUndefined(h.stars),
-        amenities: h.amenities ?? [],
-        distanceKm: orUndefined(h.distance_to_center_km),
-        images: h.images?.map((img) => ({ thumbnail: orUndefined(img.thumbnail), original: orUndefined(img.original) })),
-        latitude: orUndefined(h.latitude),
-        longitude: orUndefined(h.longitude),
-        priceStatus: h.price_status,
-        source: h.source,
-      }
-    : null;
+  const stay: Hotel | null = h ? toHotel(h) : null;
   return {
     outbound: toFlight(f),
     return: back ? toFlight(back) : null,
     stay,
+    hotelOptions: (it.hotel_options ?? []).map(toHotel),
     nights,
     rooms: 1,
     travelers: 1,
@@ -290,6 +275,25 @@ export function toItinerary(r: TripResultResponse, trip: Trip, opts: { runMs?: n
     runMs: opts.runMs ?? 0,
     edited: (it.picked?.length ?? 0) > 0,
     locked: it.editable === false,
+  };
+}
+
+function toHotel(h: HotelResponse): Hotel {
+  return {
+        id: h.id,
+        city: h.city,
+        name: h.name,
+        area: orUndefined(h.address),
+        pricePerNight: h.price_per_night,
+        rating: orUndefined(h.rating),
+        stars: orUndefined(h.stars),
+        amenities: h.amenities ?? [],
+        distanceKm: orUndefined(h.distance_to_center_km),
+        images: h.images?.map((img) => ({ thumbnail: orUndefined(img.thumbnail), original: orUndefined(img.original) })),
+        latitude: orUndefined(h.latitude),
+        longitude: orUndefined(h.longitude),
+        priceStatus: h.price_status,
+        source: h.source,
   };
 }
 

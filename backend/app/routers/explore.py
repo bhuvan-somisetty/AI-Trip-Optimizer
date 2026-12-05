@@ -8,7 +8,7 @@ import logging
 import math
 from concurrent.futures import ThreadPoolExecutor
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlmodel import Session
 
 from app import google_places, photos, roads, wikidata
@@ -256,8 +256,26 @@ def recommended(rows: list[dict]) -> dict | None:
     return None
 
 
+MAX_FLIGHTS_LISTED = 20
+
+
+def flights_of_the_day(options: list[dict], day) -> list[dict]:
+    """Every flight the optimizer's run found for `day`, cheapest first, as transport rows."""
+    same_day = [f for f in options if (f.get("departure_time") or "").startswith(day.isoformat())]
+    rows = []
+    for f in sorted(same_day, key=lambda f: (f.get("price") is None, f.get("price") or 0))[:MAX_FLIGHTS_LISTED]:
+        row = flight_option(f)
+        if row:
+            rows.append({**row, "id": f.get("id"), "fare_label": "Flight fare", "cabin_class": f.get("cabin_class")})
+    return rows
+
+
 @router.get("/trips/{trip_id}/transport")
-def transport_trip(trip: Trip = Depends(get_owned_trip), session: Session = Depends(get_session)):
+def transport_trip(
+    direction: str = Query("out", pattern="^(out|back)$", description="out: the trip's first day; back: the way home"),
+    trip: Trip = Depends(get_owned_trip),
+    session: Session = Depends(get_session),
+):
     """Flight, train, bus and ferry for the trip's outbound day, side by side.
 
     Trains, buses and ferries come from Google Maps transit (via SerpApi), for any two cities:
@@ -265,13 +283,21 @@ def transport_trip(trip: Trip = Depends(get_owned_trip), session: Session = Depe
     it is null and labelled "Not available". Kept apart from the optimizer: it never changes the
     itinerary or its total."""
     itinerary = saved_itinerary(session, trip)
-    flight = flight_option(itinerary.flight if itinerary else None)
-    result = {"origin": trip.origin, "destination": trip.destination, "date": trip.start_date.isoformat(),
-              "flight": flight, "trains": [], "buses": [], "ferries": [], "comparison": [],
+    back = direction == "back"
+    if back and trip.end_date <= trip.start_date:
+        raise HTTPException(status_code=422, detail="This trip has no way back to show")
+    frm, to = (trip.destination, trip.origin) if back else (trip.origin, trip.destination)
+    day = trip.end_date if back else trip.start_date
+    chosen = (itinerary.return_flight if back else itinerary.flight) if itinerary else None
+    flight = flight_option(chosen)
+    stored = (itinerary.search_results or {}) if itinerary else {}
+    result = {"origin": frm, "destination": to, "date": day.isoformat(), "direction": direction,
+              "flight": flight, "flights": flights_of_the_day(stored.get("return_options" if back else "flight_options") or [], day),
+              "trains": [], "buses": [], "ferries": [], "comparison": [],
               "recommended": None, "notice": None,
-              "access": {"origin": access(trip.origin), "destination": access(trip.destination)}}
+              "access": {"origin": access(frm), "destination": access(to)}}
     try:
-        options = search_ground(trip.origin, trip.destination, trip.start_date)
+        options = search_ground(frm, to, day)
     except TravelDataError as e:
         options, result["notice"] = [], str(e)
     trains = [o for o in options if o["kind"] == "train"]
@@ -279,7 +305,8 @@ def transport_trip(trip: Trip = Depends(get_owned_trip), session: Session = Depe
     ferries = [o for o in options if o["kind"] == "ferry"]
     fastest = lambda items: min((o for o in items if o["duration_minutes"] is not None),
                                 key=lambda o: o["duration_minutes"], default=None)
-    rows = [("Flight", flight), ("Train", fastest(trains)), ("Bus", fastest(buses)),
+    cheapest_flight = min((f for f in result["flights"] if f["fare"] is not None), key=lambda f: f["fare"], default=None)
+    rows = [("Flight", flight or cheapest_flight), ("Train", fastest(trains)), ("Bus", fastest(buses)),
             ("Ferry", fastest(ferries))]
     result["comparison"] = [
         {"mode": mode, "service": o["service"], "departs": o["departs"], "duration_minutes": o["duration_minutes"],
@@ -287,11 +314,11 @@ def transport_trip(trip: Trip = Depends(get_owned_trip), session: Session = Depe
         for mode, o in rows if o
     ]
     result["recommended"] = recommended(result["comparison"])
-    result["budget_pick"] = budget_pick(trip, itinerary, result["comparison"])
+    result["budget_pick"] = None if back else budget_pick(trip, itinerary, result["comparison"])
     if not options and result["notice"] is None:
         result["notice"] = "Google Maps lists no trains, buses or ferries for this route and day"
-    result["routes"] = access_plan(trip.origin, trip.destination)["routes"]
-    result["last_leg"] = last_leg(trip.destination, trip.start_date)
+    result["routes"] = access_plan(frm, to)["routes"]
+    result["last_leg"] = last_leg(to, day)
     return {**result, "trains": trains, "buses": buses, "ferries": ferries}
 
 

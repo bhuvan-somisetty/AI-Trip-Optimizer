@@ -544,3 +544,16 @@ def test_no_hotel_trip_books_no_hotel_and_skips_the_search(client, auth_headers,
     assert itinerary["hotel"] is None
     assert any("No hotel: staying with family or friends" in f for f in itinerary["flags"])
     assert itinerary["total_cost"] == sum(x["price"] for x in (itinerary["flight"], itinerary.get("return_flight")) if x)
+
+
+def test_one_way_trip_books_no_return(client, auth_headers, trip_payload, monkeypatch):
+    from app import travel_data
+    searched = []
+    real = travel_data.search_flights
+    monkeypatch.setattr(travel_data, "search_flights", lambda o, d, day, cabin=None: searched.append((o, d)) or real(o, d, day, cabin))
+    trip = client.post("/trip", json={**trip_payload, "preferences": {"filters": {"oneWay": True}}}, headers=auth_headers).json()
+    itinerary = client.post(f"/trips/{trip['id']}/optimize", headers=auth_headers).json()["itinerary"]
+    assert itinerary["return_flight"] is None
+    assert any("One way" in f for f in itinerary["flags"])
+    assert not any("return" in f.lower() and "no return flight" in f.lower() for f in itinerary["flags"])
+    assert searched == [("BLR", "DEL")]  # the way back was never searched

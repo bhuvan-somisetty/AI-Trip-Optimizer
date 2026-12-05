@@ -56,6 +56,12 @@ def test_search_results_get_the_official_fare_only_for_a_single_indian_train():
     google = ground.with_official_fares(route("15014 Ranikhet Express", "DEC", "JP", fare=273.0), "IN")
     assert google["fare"] == 273.0 and google["class_fares"]["SL"] == 210  # Google's own fare is kept
     assert ground.with_official_fares(route("15014 Ranikhet Express", "DEC", "JP", changes=1), "IN")["fare"] is None
+    # One long train and a short metro ride after it: the train's own fare.
+    with_metro = {**route("15014 Ranikhet Express", "DEC", "JP", changes=1),
+                  "legs": [{"duration_minutes": 290}, {"duration_minutes": 25}]}
+    assert ground.with_official_fares(with_metro, "IN")["fare"] == 210
+    two_trains = {**with_metro, "legs": [{"duration_minutes": 290}, {"duration_minutes": 200}]}
+    assert ground.with_official_fares(two_trains, "IN")["fare"] is None
     assert ground.with_official_fares(route("15014 Ranikhet Express", "DEC", "JP"), "GB")["fare"] is None
     assert ground.with_official_fares(route("FlixBus", "DEC", "JP", kind="bus"), "IN")["fare"] is None
     shatabdi = ground.with_official_fares(route("12015 Daurai Shatabdi Express", "DEC", "JP"), "IN")

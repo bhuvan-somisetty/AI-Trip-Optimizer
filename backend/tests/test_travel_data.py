@@ -431,3 +431,20 @@ def test_google_flights_layovers_and_price_level_are_read_from_real_fields(googl
     assert direct["layovers"] == []
     assert direct["price_level"] == one_stop["price_level"] == "high"
     assert one_stop["typical_price_range"] == [3200, 4100]
+
+
+def test_a_cabin_with_no_seats_falls_back_to_economy(monkeypatch):
+    from datetime import date
+    from app import config, travel_data
+    monkeypatch.setattr(config, "FLIGHT_SOURCE", "google")
+    monkeypatch.setattr(config, "SERPAPI_API_KEY", "k")
+    asked = []
+
+    def google(origin, destination, day, cabin):
+        asked.append(cabin)
+        return [] if cabin == "premium_economy" else [{"id": "FL-1", "cabin_class": "economy", "price": 9000}]
+
+    monkeypatch.setattr(travel_data, "_google_flights", google)
+    found = search_flights("BLR", "DEL", date(2026, 12, 12), "premium_economy")
+    assert asked == ["premium_economy", "economy"]
+    assert found[0]["cabin_fallback"] == "premium_economy"

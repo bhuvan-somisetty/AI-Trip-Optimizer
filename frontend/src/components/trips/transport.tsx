@@ -33,20 +33,33 @@ function searchHref(r: TripRoute, mode: "all" | "cheaper") {
 export function TransportTab({ tripId, search }: { tripId: string; search?: TripRoute }) {
   const token = useStore().session?.token;
   const [attempt, setAttempt] = useState(0);
-  const key = `${tripId}:${attempt}`;
+  // Going (the first day) or coming back (the last day); the way back is only searched when opened.
+  const [direction, setDirection] = useState<"out" | "back">("out");
+  const roundTrip = !!search?.back;
+  const key = `${tripId}:${direction}:${attempt}`;
   const [result, setResult] = useState<{ key: string; data?: TransportResponse; error?: string }>();
 
   useEffect(() => {
     if (!token) return;
     let live = true;
-    api.getTransport(token, tripId).then(
+    api.getTransport(token, tripId, direction).then(
       (data) => live && setResult({ key, data }),
       (e) => live && setResult({ key, error: (e as Error).message })
     );
     return () => {
       live = false;
     };
-  }, [token, tripId, key]);
+  }, [token, tripId, key, direction]);
+
+  const switcher = roundTrip && (
+    <div role="group" aria-label="Which way" className="flex gap-2">
+      {([["out", "Going"], ["back", "Coming back"]] as const).map(([value, label]) => (
+        <Button key={value} size="lg" variant={direction === value ? "default" : "outline"} aria-pressed={direction === value} onClick={() => setDirection(value)}>
+          {label}
+        </Button>
+      ))}
+    </div>
+  );
 
   if (!token) {
     return (
@@ -57,9 +70,12 @@ export function TransportTab({ tripId, search }: { tripId: string; search?: Trip
   }
   if (result?.key !== key) {
     return (
+      <div className="space-y-4">
+      {switcher}
       <Card>
-        <EmptyState icon={Loader2} className="[&_svg]:animate-spin" title="Looking up trains, buses and ferries…" description="Searching Google Maps schedules for the trip's first day, morning to night." />
+        <EmptyState icon={Loader2} className="[&_svg]:animate-spin" title="Looking up flights, trains, buses and ferries…" description={`Searching schedules for the trip's ${direction === "back" ? "last" : "first"} day, morning to night.`} />
       </Card>
+      </div>
     );
   }
   if (result.error || !result.data) {
@@ -84,6 +100,7 @@ export function TransportTab({ tripId, search }: { tripId: string; search?: Trip
   const ferries = x.ferries ?? [];
   return (
     <div className="space-y-6">
+      {switcher}
       <Card>
         <CardHeader>
           <CardTitle>
@@ -171,6 +188,7 @@ export function TransportTab({ tripId, search }: { tripId: string; search?: Trip
         </CardContent>
       </Card>
 
+      <FlightList flights={x.flights ?? []} />
       <OptionList icon={TrainFront} title="Trains" options={x.trains} />
       <OptionList icon={Bus} title="Buses" options={x.buses} />
       <OptionList icon={Ship} title="Ferries" options={ferries} />
@@ -351,4 +369,38 @@ function Fare({ fare, currency, label }: { fare: number | null; currency: string
 /** "NDLS 6:40 AM", from the station code (or name) and the time Google gave. */
 function stopLabel(stop: api.TransportStop, fallbackTime: string | null) {
   return [stop.code || stop.name, stop.time ?? fallbackTime].filter(Boolean).join(" ") || "-";
+}
+
+function FlightList({ flights }: { flights: api.TransportFlight[] }) {
+  if (!flights.length) return null;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Plane className="size-4 text-primary" />
+          Flights
+          <span className="text-sm font-normal text-muted-foreground">({flights.length})</span>
+        </CardTitle>
+        <CardDescription>Every flight found that day, cheapest first. Fares per person.</CardDescription>
+      </CardHeader>
+      <CardContent className="p-0">
+        <ul className="divide-y">
+          {flights.map((f, i) => (
+            <li key={f.id ?? i} className="flex items-center justify-between gap-3 px-6 py-3">
+              <div className="min-w-0">
+                <p className="font-medium">{f.service ?? "Flight"}</p>
+                <p className="text-xs text-muted-foreground">
+                  {[f.departs, f.arrives].filter(Boolean).join(" → ")}
+                  {f.duration_minutes !== null && ` · ${Math.floor(f.duration_minutes / 60)} h ${f.duration_minutes % 60} min`}
+                  {f.stops !== null && ` · ${f.stops ? `${f.stops} stop${f.stops > 1 ? "s" : ""}` : "non-stop"}`}
+                  {f.cabin_class && ` · ${f.cabin_class.replace("_", " ")}`}
+                </p>
+              </div>
+              <span className="shrink-0 font-semibold tabular-nums">{f.fare !== null ? formatInr(f.fare) : "Not available"}</span>
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
+  );
 }

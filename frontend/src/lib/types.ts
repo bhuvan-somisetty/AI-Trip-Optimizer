@@ -55,6 +55,8 @@ export type TripFilters = {
   priority: Priority;
   /** staying with family or friends: no hotel is searched or booked */
   noHotel?: boolean;
+  /** one way: no way back is searched or booked (the end date is only the hotel check-out) */
+  oneWay?: boolean;
 };
 
 export type Trip = {
@@ -203,6 +205,8 @@ export type Itinerary = {
    */
   savingsBasis?: "market" | "valid-options";
   ledger: LedgerEntry[];
+  /** every hotel the run found, cheapest first (API trips) */
+  hotelOptions?: Hotel[];
   issues: ConstraintIssue[];
   rationale: string;
   generatedAt: string;

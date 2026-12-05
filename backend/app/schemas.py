@@ -213,6 +213,8 @@ class ItineraryResponse(BaseModel):
     picked: list[str] = []
     # False for itineraries saved before edits existed: re-optimize to make them editable.
     editable: bool = True
+    # Every hotel found (up to 30, cheapest first), to choose a different one.
+    hotel_options: list[dict] = []
 
 
 class ItineraryEdit(BaseModel):

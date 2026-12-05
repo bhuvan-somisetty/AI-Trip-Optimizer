@@ -20,11 +20,20 @@ export function CostSummary({ trip, it }: { trip: Trip; it: Itinerary }) {
   const mode = it.outbound?.mode;
   const travel = mode === "train" ? "Trains" : mode === "bus" ? "Buses" : "Flights";
   const unpublished = [it.outbound, it.return].some((f) => f && f.priceKnown === false);
+  const allUnpublished = [it.outbound, it.return].every((f) => !f || f.priceKnown === false);
+  const noHotel = !it.stay && !!trip.filters?.noHotel;
+  // Nothing priced at all: say so instead of a total of 0.
+  const unknownTotal = unpublished && it.totalCost === 0;
   return (
     <Card className="overflow-hidden py-0">
       <div className="grid divide-y sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
-        <Metric label="Total cost" value={formatInr(it.totalCost)} sub={`${it.travelers} traveler${it.travelers > 1 ? "s" : ""} · ${it.nights} night${it.nights > 1 ? "s" : ""}`} strong />
-        <Metric label="Budget" value={formatInr(trip.budget)} sub={over ? `${formatInr(it.totalCost - trip.budget)} over` : `${formatInr(trip.budget - it.totalCost)} headroom`} tone={over ? "bad" : "good"} />
+        <Metric
+          label="Total cost"
+          value={unknownTotal ? "Not known yet" : formatInr(it.totalCost)}
+          sub={`${unknownTotal ? `${travel.toLowerCase()} fares aren't published · ` : unpublished ? `plus ${travel.toLowerCase()} fares not published · ` : ""}${it.travelers} traveler${it.travelers > 1 ? "s" : ""} · ${it.nights} night${it.nights > 1 ? "s" : ""}${noHotel ? " · no hotel" : ""}`}
+          strong
+        />
+        <Metric label="Budget" value={formatInr(trip.budget)} sub={unknownTotal ? "Check the fares with the operator" : over ? `${formatInr(it.totalCost - trip.budget)} over` : `${formatInr(trip.budget - it.totalCost)} headroom`} tone={unknownTotal ? undefined : over ? "bad" : "good"} />
         {/* Server itineraries saved before savings were worked out report baselineCost 0. */}
         {it.baselineCost > 0 && it.savingsBasis === "valid-options" ? (
           <Metric label="Savings" value={formatInr(it.savings)} sub={`vs ${formatInr(it.baselineCost)} for typical options that met every rule`} tone={it.savings > 0 ? "good" : undefined} />
@@ -38,10 +47,10 @@ export function CostSummary({ trip, it }: { trip: Trip; it: Itinerary }) {
       <div className="border-t px-5 py-4">
         <div className="mb-2 flex items-center justify-between text-xs">
           <span className="text-muted-foreground">
-            {travel} {formatInr(it.flightCost)}
-            {unpublished ? " (fare not published, not in the total)" : ""} · Stay {formatInr(it.stayCost)}
+            {travel} {allUnpublished ? "fare not published" : `${formatInr(it.flightCost)}${unpublished ? " (one fare not published, not in the total)" : ""}`} ·{" "}
+            {noHotel ? "No hotel (staying with family or friends)" : `Stay ${formatInr(it.stayCost)}`}
           </span>
-          <span className={cn("font-medium", over ? "text-destructive" : pct > 90 ? "text-amber-600" : "text-muted-foreground")}>{pct}% of budget</span>
+          {!unknownTotal && <span className={cn("font-medium", over ? "text-destructive" : pct > 90 ? "text-amber-600" : "text-muted-foreground")}>{pct}% of budget</span>}
         </div>
         <div className="flex h-2.5 overflow-hidden rounded-full bg-muted">
           <div className="h-full bg-primary" style={{ width: `${Math.min(100, (it.flightCost / Math.max(trip.budget, it.totalCost)) * 100)}%` }} title={travel} />

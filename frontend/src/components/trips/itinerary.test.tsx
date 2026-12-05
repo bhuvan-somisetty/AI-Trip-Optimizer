@@ -119,7 +119,17 @@ describe("CostSummary for a trip by train", () => {
   it("names trains and says an unpublished fare isn't in the total", () => {
     const train = flight({ mode: "train", price: 0, priceKnown: false });
     render(<CostSummary trip={trip} it={it_({ outbound: train, return: null, flightCost: 0 })} />);
-    expect(screen.getByText(/Trains ₹0 \(fare not published, not in the total\)/)).toBeInTheDocument();
+    // An unpublished fare is never shown as ₹0.
+    expect(screen.getByText(/Trains fare not published/)).toBeInTheDocument();
+    expect(screen.queryByText(/Trains ₹0/)).not.toBeInTheDocument();
+  });
+
+  it("says the total isn't known, and names a no-hotel stay, instead of ₹0", () => {
+    const train = flight({ mode: "train", price: 0, priceKnown: false });
+    const noHotelTrip = { ...trip, filters: { ...trip.filters, noHotel: true } };
+    render(<CostSummary trip={noHotelTrip} it={it_({ outbound: train, return: train, flightCost: 0, stay: null, stayCost: 0, totalCost: 0 })} />);
+    expect(screen.getByText("Not known yet")).toBeInTheDocument();
+    expect(screen.getByText(/No hotel \(staying with family or friends\)/)).toBeInTheDocument();
   });
 });
 

@@ -86,7 +86,7 @@ def search_flights_trip(request: dict) -> dict:
     flex = flexible_days(request["preferences"])
     found: dict = {"flight_options": [], "hotel_options": []}
 
-    def one_way(frm: str, to: str, day) -> list[dict]:
+    def one_way_flights(frm: str, to: str, day) -> list[dict]:
         options = travel_data.search_flights(frm, to, day, cabin)
         if flex:
             options += nearby_flights(frm, to, day, cabin, flex, {f["id"] for f in options})
@@ -95,8 +95,9 @@ def search_flights_trip(request: dict) -> dict:
     stay: dict = {"hotel_options": []}
     # Outbound, return and hotels don't depend on each other, so they're searched at the same time.
     with ThreadPoolExecutor(max_workers=3) as pool:
-        out = pool.submit(one_way, request["origin"], request["destination"], request["start_date"])
-        back = pool.submit(one_way, request["destination"], request["origin"], request["end_date"])
+        out = pool.submit(one_way_flights, request["origin"], request["destination"], request["start_date"])
+        back = None if one_way(request) else pool.submit(
+            one_way_flights, request["destination"], request["origin"], request["end_date"])
         hotels = pool.submit(search_hotels_into, stay, request)
         try:
             found["flight_options"] = out.result()
@@ -105,11 +106,14 @@ def search_flights_trip(request: dict) -> dict:
             return found
         # If the return can't be found the trip is still built, with a flag saying the total has
         # no return flight in it.
-        try:
-            found["return_options"] = back.result()
-        except travel_data.TravelDataError as e:
-            found["return_options"] = []
-            found["return_unavailable"] = f"Return flight search failed: {e}"
+        if back is None:
+            found["one_way"] = True  # no return_options: the check books no return flight
+        else:
+            try:
+                found["return_options"] = back.result()
+            except travel_data.TravelDataError as e:
+                found["return_options"] = []
+                found["return_unavailable"] = f"Return flight search failed: {e}"
         hotels.result()
     found.update(stay)
     return found
@@ -138,6 +142,12 @@ def modes_text(modes: list[str]) -> str:
 
 
 NO_HOTEL_FLAG = "No hotel: staying with family or friends, so no stay is in the total"
+ONE_WAY_FLAG = "One way: no return journey is searched or booked"
+
+
+def one_way(request: dict) -> bool:
+    """True for a one-way trip: the end date is only the hotel check-out, no way back is wanted."""
+    return bool(preference(request["preferences"], "one_way", "oneWay"))
 
 
 def wants_hotel(request: dict) -> bool:
@@ -169,17 +179,21 @@ def search_ground_trip(request: dict, modes: list[str], hotels: bool = True) -> 
     # Both ways and the hotels are searched at the same time.
     with ThreadPoolExecutor(max_workers=3) as pool:
         out = pool.submit(ground.search_ground, request["origin"], request["destination"], request["start_date"])
-        back = pool.submit(ground.search_ground, request["destination"], request["origin"], request["end_date"])
+        back = None if one_way(request) else pool.submit(
+            ground.search_ground, request["destination"], request["origin"], request["end_date"])
         stays = pool.submit(search_hotels_into, stay, request) if hotels else None
         try:
             found["ground_options"] = [g for g in out.result() if g.get("kind") in modes]
         except travel_data.TravelDataError as e:
             found["search_error"] = str(e)
             return found
-        try:
-            found["ground_return_options"] = [g for g in back.result() if g.get("kind") in modes]
-        except travel_data.TravelDataError as e:
-            found["return_unavailable"] = f"The search for the way back failed: {e}"
+        if back is None:
+            found["one_way"] = True
+        else:
+            try:
+                found["ground_return_options"] = [g for g in back.result() if g.get("kind") in modes]
+            except travel_data.TravelDataError as e:
+                found["return_unavailable"] = f"The search for the way back failed: {e}"
         if stays:
             stays.result()
     if hotels:
@@ -265,7 +279,9 @@ def ground_check(state: PipelineState) -> dict:
         flags.append(f"No {modes_text(modes)} found from {route}")
     way_back = pick_ground(ground_candidates(state.get("ground_return_options", []), request["destination"],
                                              request["origin"], request["end_date"]))
-    if state.get("return_unavailable"):
+    if state.get("one_way"):
+        flags.append(ONE_WAY_FLAG)
+    elif state.get("return_unavailable"):
         flags.append(f"{state['return_unavailable']}, so the total has no way back in it")
     elif way_back is None and not state.get("search_error"):
         flags.append(f"No {modes_text(modes)} found from {back}, so the total has no way back in it")
@@ -385,7 +401,7 @@ def same_airline(flight: dict, names: list) -> bool:
 
 def flight_rule_broken(flight: dict, preferences: dict) -> tuple[str, str] | None:
     cabin = preferences.get("cabin_class")
-    if cabin and flight["cabin_class"] != cabin:
+    if cabin and flight["cabin_class"] != cabin and not flight.get("cabin_fallback"):
         return "cabin_class", f"{flight['id']} is {flight['cabin_class']}, trip asks for {cabin}"
     max_stops = preferences.get("max_stops")
     if max_stops is not None and flight["stops"] > max_stops:
@@ -988,6 +1004,11 @@ def flight_check(state: PipelineState) -> dict:
             hotel = closest_stay(state, request, flags, rejected_stay)
     rejected = rejected_flight + rejected_return + rejected_stay
 
+    if state.get("one_way"):
+        flags.append(ONE_WAY_FLAG)
+    for leg, way in ((flight, "out"), (return_flight, "back")):
+        if leg and leg.get("cabin_fallback"):
+            flags.append(f"No {leg['cabin_fallback'].replace('_', ' ')} seats were found on the way {way}, so economy is booked")
     total_cost, within_budget, budget_flag = price_check(request, flight, hotel, nights, return_flight)
     if budget_flag:
         flags.append(budget_flag)
