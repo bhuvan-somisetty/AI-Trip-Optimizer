@@ -25,6 +25,8 @@ Fill in `.env` (never commit it). Only `DATABASE_URL` and `JWT_SECRET` are requi
 | `SERPAPI_API_KEY` | hotel prices show as unavailable; the total covers the flight only | free (250 searches a month): serpapi.com → API key |
 | `OPENAI_API_KEY` (+ `OPENAI_BASE_URL`, `OPENAI_MODEL`) | the rationale uses the built-in template instead of an LLM | any OpenAI-compatible key; for Gemini see the comment in `.env.example` |
 | `GOOGLE_CLIENT_ID` | the Sign in with Google button is hidden | Google Cloud → Google Auth Platform → Clients (Web client ID; no secret needed) |
+| `CRON_SECRET` | the daily 09:00 IST alerts job (`/cron/notifications`) stays closed; alerts are still made when someone opens the app | any long random string; Vercel Cron sends it |
+| `RESEND_API_KEY`, `MAIL_FROM`, `APP_URL` | alert emails are off; alerts stay in the app | resend.com (free 3,000 a month); `MAIL_FROM` on a verified domain; `APP_URL` the web app's address |
 
 ## 2. Start Postgres + Backend via Docker Compose
 ```

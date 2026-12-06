@@ -46,6 +46,8 @@
 
 - **Travel alerts, packages and saved preferences (2026-12-04):** a festival rush calendar with in-app and email alerts from a daily Vercel Cron job; a packages section with search, filters, compare, save, enquiries and an admin page to manage them; saved trip preferences that fill in the planner and pick packages; and a My Saved page for bookmarked destinations, packages and itineraries. Live price monitoring is not done: it would spend the SerpApi quota on every user every day.
 
+- **Planning and choice (2026-12-05):** per-traveller preferences with "only this trip / update preferences", round trip or one way, optional hotel, a cheapest-day calendar with round-trip picking, choose any hotel found, both ways of travel with every fare, one price rule everywhere and the trip's cabin in comparisons, door-to-door plans to an airport city (Delhi, not Gurugram), economy when the asked-for cabin has no seats, no more ₹0 totals for unpublished fares, faster optimizing (searches run in parallel), and FastAPI pinned to 0.141.1 (0.165 broke every request).
+
 ## 4. What's left
 
 | # | Item | Why it matters | Who / size |

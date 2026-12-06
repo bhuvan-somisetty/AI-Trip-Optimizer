@@ -27,8 +27,8 @@ form twice.
 ![Gemini](https://img.shields.io/badge/Gemini-8e75b2?style=flat-square&logo=googlegemini&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169e1?style=flat-square&logo=postgresql&logoColor=white)
 ![Neon](https://img.shields.io/badge/Neon-00e599?style=flat-square&logo=neon&logoColor=black)
-![pytest](https://img.shields.io/badge/pytest-448_passing-0a9edc?style=flat-square&logo=pytest&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-112_passing-729b1b?style=flat-square&logo=vitest&logoColor=white)
+![pytest](https://img.shields.io/badge/pytest-460_passing-0a9edc?style=flat-square&logo=pytest&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-118_passing-729b1b?style=flat-square&logo=vitest&logoColor=white)
 
 **[Open the app](https://ai-trip-optimizer.vercel.app)** · [Why](#-why-ai-trip-optimizer) · [How it works](#-how-it-works) · [Architecture](#-architecture) · [Tech stack](#-tech-stack) · [Run locally](#-run-it-locally) · [Status](#-project-status) · [Docs](docs/)
 
@@ -54,7 +54,7 @@ has to approve the spend, and someone will later ask *why this flight and not th
 
 <div align="center">
 
-| **9 / 9** | **59** | **448 + 112** | **11,818** | **4,007** | **16** |
+| **9 / 9** | **60** | **460 + 118** | **11,818** | **4,007** | **16** |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 | PRD user stories built, stretch included | API endpoints | backend + frontend tests | Indian cities and towns | airports | migrations |
 
@@ -174,7 +174,9 @@ flowchart LR
 - **Travel alerts:** a festival and holiday rush calendar (Sankranti, Christmas and New Year, Holi, Diwali, summer holidays and more) warns you about a month, two weeks and one week ahead that flights, trains and buses will fill up and fares will climb. Trips you planned that start soon and aren't booked yet get a reminder too. Alerts show in the bell and on a Travel alerts page, and a daily job (Vercel Cron, 09:00 IST) makes them and emails them to users who turned email on, without the app being open.
 - **Travel packages:** pilgrimages, beaches, hill stations, backwaters, wildlife and weekend treks (Char Dham, Goa, Kerala, Ooty and Coorg, Manali, Kashmir, Netravati Peak, Kudremukh and more) with photos, price per person, day-by-day plan, what's included and not, and the agency. Every package says where you join and leave: join at the start city on your own (pickup and drop at a named station or airport), or all inclusive from your city (Bengaluru, Delhi, Chennai...). Untick included activities you don't want (the price drops), add extras like bungee jumping or scuba, set the group size and see the total, with group discounts for friends. Call or WhatsApp the operator, or send a booking request with your choices; the server works out the quote. Search by place or start city, filter by budget, length, kind of trip, who's travelling and group deals, compare up to three side by side and save favourites. Admins add, edit, approve, archive and delete packages and work the booking requests. Of the 23 starter listings, 4 are real IRCTC Tourism packages (Kashi and Ayodhya, the Bharat Gaurav train yatra, Bali, Munnar) with the operator's phone numbers and a source link checked on 4 Dec 2026; the other 19 are marked as samples with typical prices.
 - **Weekend planner:** enter your city or use your current location, pick one day or Saturday and Sunday, and optionally where to (say Mysuru). It plans an hour-by-hour day from famous places around you on Wikidata (forts, temples, hills, waterfalls, lakes, zoos, palaces): a sunrise start for a hilltop, km and drive time for every leg, breakfast, lunch and dinner stops, an afternoon-heat warning for open-air stops, sunset, a night stop on two-day plans, a map and a Google Maps route per day. Remove any stop and it plans again without it. Distances are estimates (about 45 km/h, close to a real Brookefield day trip's timings).
-- **Saved preferences:** home city, budget range, usual trip length, transport, priority, hotel style and rating, amenities, who you travel with, favourite kinds of places and food. New trips in the planner start from them, packages are picked to match them, and the planner can save a trip's choices as your preferences.
+- **Saved preferences, per traveller:** each traveller (Travelers > Edit) keeps their budget range, usual trip length, transport, priority, hotel comfort (up to 5-star), rating, amenities, food, who they travel with and what they love (trekking, sunrise and sunset, waterfalls...). Picking the traveller fills the trip in; when a trip changes their usual choices, saving asks "Only for this trip" or "Also update their preferences". Settings keeps the account defaults for travellers without their own.
+- **Planning your way:** round trip or one way for flights, trains and buses; "Do you need a hotel?" (staying with family or friends books none); a month calendar of the cheapest fare on each day, where a round trip picks the departure (white) and then the return (lime) on the way back's fares, and a picked date can be tapped again to unselect it; Continue always says what is missing and takes you to that field.
+- **Choose for yourself:** the trip page lists every hotel found (the ones that meet your preferences first) to pick your own, and the Transport tab shows going and coming back with every flight and its fare plus trains and buses. Every per-mode price summary uses one rule (the cheapest published fare, else the fastest) and the trip's own cabin, so the same journey shows the same price everywhere.
 - **My Saved:** bookmark destinations, packages and itineraries, and find them again in one place.
 - **My bookings:** every package you asked to book, with its progress: in review, operator contacted, confirmed.
 - **Search everywhere:** the top search (Ctrl K) finds your trips, travellers, packages and any Indian city or town.
@@ -189,7 +191,7 @@ flowchart LR
 | **API** | FastAPI, SQLModel, Alembic, Pydantic, `python-jose` JWT + `passlib` bcrypt, `google-auth` |
 | **AI** | LangGraph (`search → check → compose`), `langchain-openai` against Gemini's OpenAI-compatible endpoint (`gemini-3.5-flash-lite`) |
 | **Data** | PostgreSQL 16 (Neon in production), Google Flights, Google Hotels and Google Maps transit via SerpApi, Travelpayouts fares as the flight fallback, OurAirports and OpenStreetMap (bundled), Indian Railways fare tables, Wikidata and OpenTripMap |
-| **Quality** | pytest (448 tests, no network or keys needed), Vitest + Testing Library (112 component and unit tests), ESLint, TypeScript, GitHub Actions on every pull request |
+| **Quality** | pytest (460 tests, no network or keys needed), Vitest + Testing Library (118 component and unit tests), ESLint, TypeScript, GitHub Actions on every pull request |
 | **Delivery** | Frontend and API as two Vercel projects (API in `sin1`), Neon Postgres, Docker Compose for local dev |
 
 ## ✦ Architecture
@@ -224,7 +226,7 @@ flowchart LR
 | Review | `POST /trips/{id}/review` · `POST /trips/{id}/decision` · `GET /trips/{id}/decision` |
 | Settings | `GET /me` · `PATCH /me` · `GET /policy` · `PUT /policy` (admins) |
 | Places | `GET /airports` · `GET /airports/{code}` · `GET /locations` (`mode`: `flight`, `train`, `bus`, `all`) · `GET /locations/{code}` |
-| Transport & routes | `GET /trips/{id}/transport` (trains, buses, ferries and the recommended way) · `GET /journeys` · `GET /trips/{id}/journeys` (cheaper routes through other cities) |
+| Transport & routes | `GET /trips/{id}/transport` (`direction`: `out` or `back`; every flight, trains, buses, ferries and the recommended way) · `GET /fare-calendar` (cheapest fare per day of a month) · `GET /journeys` · `GET /trips/{id}/journeys` (cheaper routes through other cities) |
 | Discover | `GET /destinations/{code}` · `GET /places/nearby` |
 | Explore & route | `GET /trips/{id}/explore` (places, restaurants, dishes) · `GET /trips/{id}/route` (`stops`: 1 to 10) |
 | Preferences & saved | `GET /preferences` · `PUT /preferences` · `GET /saved` · `POST /saved` · `DELETE /saved/{id}` |
@@ -267,7 +269,7 @@ Every key except `JWT_SECRET` and `DATABASE_URL` switches on one feature and can
 
 | Command | What it does |
 | :--- | :--- |
-| `cd backend && python -m pytest -q` | 448 backend tests on in-memory SQLite, with fixture fares and no LLM |
+| `cd backend && python -m pytest -q` | 460 backend tests on in-memory SQLite, with fixture fares and no LLM |
 | `cd frontend && npm run lint && npm test && npm run build` | the frontend checks CI runs (Vitest in jsdom, no backend needed) |
 | `cd backend && alembic upgrade head` | apply migrations when running the API outside Docker |
 
@@ -292,7 +294,7 @@ AI-Trip-Optimizer/
 │   │   └── models.py         # 13 SQLModel tables
 │   ├── alembic/versions/     # 16 migrations
 │   ├── scripts/              # builds the airport and Indian place data
-│   └── tests/                # 448 tests, fixture fares in tests/fixtures
+│   └── tests/                # 460 tests, fixture fares in tests/fixtures
 ├── frontend/                 # Next.js 16 app
 │   └── src/
 │       ├── app/              # dashboard, planning, trips, packages (+ bookings, compare, manage), weekend, saved, notifications, analytics, audit, travelers, settings
@@ -338,6 +340,7 @@ AI-Trip-Optimizer/
 - [x] Weekend planner from a city or your location, with km, drive times, meals, sunrise and sunset
 - [x] Saved trip preferences that fill in the planner, and My Saved bookmarks
 - [x] Search across trips, travellers, packages and every Indian city or town
+- [x] Per-traveller preferences, round trip or one way, optional hotel, cheapest-day calendar, choose your own hotel, both ways of travel with prices
 - [x] Deployed on Vercel + Neon, CI with backend and frontend tests on every pull request
 - [ ] Demo video (due Nov 25)
 - [ ] Usability sessions with 2–3 outside users (kit ready in `docs/25_Usability_Check.md`)

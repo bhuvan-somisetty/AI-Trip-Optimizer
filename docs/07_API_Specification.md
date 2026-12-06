@@ -1000,6 +1000,20 @@ All need a signed-in user. Admin-only routes answer 403 for members.
 
 Alerts never search fares: a daily live price check for every user would use up the SerpApi quota. They come from the festival calendar in `app/festivals.py` (same data as `frontend/src/lib/festivals.ts`), at about 30, 14 and 7 days before each rush, plus reminders for undecided trips starting within 21 days and new packages matching saved interests.
 
+## Planning additions (2026-12-05)
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/fare-calendar?origin=&destination=&month=YYYY-MM` | the cheapest cached one-way fare per day of the month from Travelpayouts (no SerpApi search): `{origin, destination, month, days: [{date, price, airline, transfers}], cheapest, source, note}`. Towns use their nearest airport; 422 for an unknown place or a bad month; `{days: [], notice}` when fares can't be read |
+| GET | `/trips/{id}/transport?direction=out\|back` | `back` is the way home on the trip's last day (422 when the trip has none). Adds `flights`: every flight of that day from the trip's own search, cheapest first. Each `comparison` row is the cheapest published fare of that mode, else the fastest |
+| GET | `/journeys?...&cabin=economy\|premium_economy\|business` | flights in the cabin asked for; `/trips/{id}/journeys` uses the trip's cabin, so its fares match the trip's |
+
+Itinerary responses (`GET /trips/{id}/itinerary`, optimize) also carry `hotel_options`: every hotel the run found, up to 30, cheapest first, to choose another (the existing `PATCH /trips/{id}/itinerary` with `kind: "stay"` swaps it in).
+
+Trip preferences read by the optimizer (in `preferences.filters`): `noHotel: true` searches and books no hotel (flag "No hotel: staying with family or friends"); `oneWay: true` searches and books no way back (flag "One way: ..."; the end date is only the hotel check-out). When the asked-for cabin has no seats that day, economy is booked and a flag says so. A traveller's own trip preferences live in `preferences.saved` on `POST/PUT /traveler`, validated like `PUT /preferences`.
+
+Package enquiry statuses: `NEW` (in review), `CONTACTED`, `CONFIRMED`, `CANCELLED`, `CLOSED`; moving to `CONTACTED`, `CONFIRMED` or `CANCELLED` sends the customer an alert. `GET /package-enquiries?mine=true` returns only your own (My bookings).
+
 ## Dashboard & Audit
 *(`GET /audit` built 2026-11-12, `GET /dashboard` 2026-11-13.)*
 
