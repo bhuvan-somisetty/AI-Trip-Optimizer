@@ -43,6 +43,8 @@ Side-by-side or diff view: original itinerary vs. the previewed change, with cha
 | `/privacy`, `/contact` | Static pages | the privacy policy is linked from the Google consent screen |
 | `/forgot-password` | Placeholder | password reset isn't built; it tells the user to contact an admin |
 
+Added 2026-12-04 to 12-05: `/packages` (browse, filters, compare tray, picked for you), `/packages/[id]` (start points, keep or drop features, group discounts, booking request), `/packages/compare`, `/packages/manage` (admins), `/packages/bookings` (My bookings with progress), `/saved` (My Saved), `/notifications` (travel alerts and the rush calendar), `/weekend` (weekend planner). The planner gained round trip / one way, "Do you need a hotel?" (on Trip details and the Stay step), the cheapest-day calendar (departure white, return lime, tap again to unselect, Clear dates), and Continue feedback (the message by the buttons, at the top, as a toast, and the page scrolled to the field). The trip page gained "Choose your hotel" and the Transport tab's Going / Coming back. Segmented choices fill the chosen option with the accent colour.
+
 The Knowledge Assistant, Documents and "Ask this itinerary" screens were removed on 2026-11-12 (RAG cut from scope, 2026-09-16). Swapping a line item is disabled once a trip is decided, while it is optimizing, and for itineraries saved before edits existed.
 
 ## 3. Component Library

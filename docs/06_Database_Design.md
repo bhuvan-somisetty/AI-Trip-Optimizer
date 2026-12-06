@@ -95,6 +95,11 @@ Built 2026-11-11 (migration `20261111_100000`). Append-only: no endpoint edits o
 | `package_enquiries` | a booking request: name, phone, email, travel date, travellers, chosen `starting_point`, `removed` and `added` features, the server's `estimated_total`, message, status (NEW, CONTACTED, CLOSED) |
 | `notifications` | travel alerts per user: `key` (unique per user, so an alert is never made twice), kind (festival, trip, package), title, body, link, `read_at`, `emailed_at` |
 
+### Stored in existing JSON columns (no migration)
+- `travelers.preferences.saved`: the traveller's own trip preferences (same shape as `user_preferences.trip`), filled into their trips.
+- `trips.preferences.filters.noHotel` / `.oneWay`: no hotel, and no way back, for that trip.
+- `package_enquiries.status` also takes `CONFIRMED` and `CANCELLED`.
+
 ## 3. Relationships
 `users 1—N travelers`, `travelers 1—N trips`, `trips 1—1 itineraries`, `trips 1—N decisions` (append-only decision history), `trips 1—N audit_events`, `users 1—N audit_events`, `users 1—1 user_preferences`, `users 1—N saved_items`, `users 1—N notifications`, `travel_packages 1—N package_enquiries`.
 
