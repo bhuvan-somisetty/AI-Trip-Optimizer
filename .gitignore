@@ -8,3 +8,6 @@ venv/
 
 # Private notes kept on the laptop only
 local_docs/
+
+# Planning documents stay local
+docs/*.md
