@@ -27,10 +27,10 @@ form twice.
 ![Gemini](https://img.shields.io/badge/Gemini-8e75b2?style=flat-square&logo=googlegemini&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169e1?style=flat-square&logo=postgresql&logoColor=white)
 ![Neon](https://img.shields.io/badge/Neon-00e599?style=flat-square&logo=neon&logoColor=black)
-![pytest](https://img.shields.io/badge/pytest-460_passing-0a9edc?style=flat-square&logo=pytest&logoColor=white)
+![pytest](https://img.shields.io/badge/pytest-468_passing-0a9edc?style=flat-square&logo=pytest&logoColor=white)
 ![Vitest](https://img.shields.io/badge/Vitest-118_passing-729b1b?style=flat-square&logo=vitest&logoColor=white)
 
-**[Open the app](https://ai-trip-optimizer.vercel.app)** · [Why](#-why-ai-trip-optimizer) · [How it works](#-how-it-works) · [Architecture](#-architecture) · [Tech stack](#-tech-stack) · [Run locally](#-run-it-locally) · [Status](#-project-status) · [Docs](docs/)
+**[Open the app](https://ai-trip-optimizer.vercel.app)** · [Why](#-why-ai-trip-optimizer) · [How it works](#-how-it-works) · [Architecture](#-architecture) · [Tech stack](#-tech-stack) · [Run locally](#-run-it-locally) · [Status](#-project-status)
 
 <br />
 
@@ -54,7 +54,7 @@ has to approve the spend, and someone will later ask *why this flight and not th
 
 <div align="center">
 
-| **9 / 9** | **60** | **460 + 118** | **11,818** | **4,007** | **16** |
+| **9 / 9** | **60** | **468 + 118** | **11,818** | **4,007** | **16** |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 | PRD user stories built, stretch included | API endpoints | backend + frontend tests | Indian cities and towns | airports | migrations |
 
@@ -191,7 +191,7 @@ flowchart LR
 | **API** | FastAPI, SQLModel, Alembic, Pydantic, `python-jose` JWT + `passlib` bcrypt, `google-auth` |
 | **AI** | LangGraph (`search → check → compose`), `langchain-openai` against Gemini's OpenAI-compatible endpoint (`gemini-3.5-flash-lite`) |
 | **Data** | PostgreSQL 16 (Neon in production), Google Flights, Google Hotels and Google Maps transit via SerpApi, Travelpayouts fares as the flight fallback, OurAirports and OpenStreetMap (bundled), Indian Railways fare tables, Wikidata and OpenTripMap |
-| **Quality** | pytest (460 tests, no network or keys needed), Vitest + Testing Library (118 component and unit tests), ESLint, TypeScript, GitHub Actions on every pull request |
+| **Quality** | pytest (468 tests, no network or keys needed), Vitest + Testing Library (118 component and unit tests), ESLint, TypeScript, GitHub Actions on every pull request |
 | **Delivery** | Frontend and API as two Vercel projects (API in `sin1`), Neon Postgres, Docker Compose for local dev |
 
 ## ✦ Architecture
@@ -235,7 +235,7 @@ flowchart LR
 | Alerts | `GET /notifications` · `POST /notifications/{id}/read` · `POST /notifications/read-all` · `GET /festivals` · `GET /cron/notifications` (Vercel Cron, `CRON_SECRET`) |
 | Dashboard & audit | `GET /dashboard` (`period`: `2026`, `2026-Q4`, `2026-11`) · `GET /audit` (filters: `trip_id`, `event_type`, `limit`) |
 
-Full request and response examples: [`docs/07_API_Specification.md`](docs/07_API_Specification.md) · live Swagger: [ai-trip-optimizer-api.vercel.app/docs](https://ai-trip-optimizer-api.vercel.app/docs)
+Full request and response examples: live Swagger at [ai-trip-optimizer-api.vercel.app/docs](https://ai-trip-optimizer-api.vercel.app/docs)
 
 ## ✦ Run it locally
 
@@ -269,11 +269,9 @@ Every key except `JWT_SECRET` and `DATABASE_URL` switches on one feature and can
 
 | Command | What it does |
 | :--- | :--- |
-| `cd backend && python -m pytest -q` | 460 backend tests on in-memory SQLite, with fixture fares and no LLM |
+| `cd backend && python -m pytest -q` | 468 backend tests on in-memory SQLite, with fixture fares and no LLM |
 | `cd frontend && npm run lint && npm test && npm run build` | the frontend checks CI runs (Vitest in jsdom, no backend needed) |
 | `cd backend && alembic upgrade head` | apply migrations when running the API outside Docker |
-
-The full guide is in [`docs/23_Setup_Guide.md`](docs/23_Setup_Guide.md), and deployment in [`docs/13_CICD_and_Deployment.md`](docs/13_CICD_and_Deployment.md).
 
 ## ✦ Project structure
 
@@ -294,29 +292,17 @@ AI-Trip-Optimizer/
 │   │   └── models.py         # 13 SQLModel tables
 │   ├── alembic/versions/     # 16 migrations
 │   ├── scripts/              # builds the airport and Indian place data
-│   └── tests/                # 460 tests, fixture fares in tests/fixtures
+│   └── tests/                # 468 tests, fixture fares in tests/fixtures
 ├── frontend/                 # Next.js 16 app
 │   └── src/
 │       ├── app/              # dashboard, planning, trips, packages (+ bookings, compare, manage), weekend, saved, notifications, analytics, audit, travelers, settings
 │       ├── components/
 │       └── lib/              # API client, mappers, store (tests sit next to the code as *.test.tsx)
-├── docs/                     # 25 planning, design and evaluation documents
+├── docs/assets/              # screenshots used in this README
 ├── scripts/brand/            # tech-stack image generator
 ├── .github/workflows/ci.yml  # tests, lint and build on every PR
 └── docker-compose.yml
 ```
-
-## ✦ Documentation
-
-| Doc | What's inside |
-| :--- | :--- |
-| [Project overview](docs/01_Project_Overview.md) · [BRD](docs/02_BRD.md) · [PRD](docs/03_PRD.md) | Problem, scope, user stories and their amendments |
-| [TRD](docs/04_TRD.md) · [System architecture](docs/05_System_Architecture.md) · [Database design](docs/06_Database_Design.md) | How it's built, the schema and every migration |
-| [API specification](docs/07_API_Specification.md) · [GenAI architecture](docs/08_GenAI_Architecture.md) | Every endpoint with real examples; the pipeline and its guardrail |
-| [Security](docs/11_Security_Design.md) · [Testing](docs/12_Testing_Strategy.md) · [CI/CD and deployment](docs/13_CICD_and_Deployment.md) | Auth, ownership checks, secrets; what the tests cover; how it ships |
-| [Evaluation metrics](docs/14_Evaluation_Metrics.md) · [Usability check](docs/25_Usability_Check.md) | Accuracy and UX targets with a measured self-assessment; the user-test script and SUS form |
-| [Roadmap](docs/15_Roadmap.md) · [Risk register](docs/17_Risk_Register.md) · [ADRs](docs/18_Architecture_Decision_Records.md) | Plan vs. delivery, open risks, why each big choice was made |
-| [**Project status**](docs/24_Project_Status.md) | Every PRD item with its evidence, and what's left |
 
 ## ✦ Project status
 
@@ -342,10 +328,6 @@ AI-Trip-Optimizer/
 - [x] Search across trips, travellers, packages and every Indian city or town
 - [x] Per-traveller preferences, round trip or one way, optional hotel, cheapest-day calendar, choose your own hotel, both ways of travel with prices
 - [x] Deployed on Vercel + Neon, CI with backend and frontend tests on every pull request
-- [ ] Demo video (due Nov 25)
-- [ ] Usability sessions with 2–3 outside users (kit ready in `docs/25_Usability_Check.md`)
-
-Details and evidence: [`docs/24_Project_Status.md`](docs/24_Project_Status.md).
 
 ## ✦ Team
 
