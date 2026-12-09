@@ -304,31 +304,6 @@ AI-Trip-Optimizer/
 └── docker-compose.yml
 ```
 
-## ✦ Project status
-
-- [x] Traveler management (US-001)
-- [x] Trip requests that start as `DRAFT` (US-002)
-- [x] Optimized itinerary from real fares, in seconds (US-003)
-- [x] Trade-off Ledger with a structured reason for every option (US-004)
-- [x] Budget and constraint flags naming the rule and the line item (US-005)
-- [x] LLM rationale behind a numbers guardrail (US-006)
-- [x] Edit a line item, approve, or reject with a reason (US-007)
-- [x] Append-only audit trail (US-010)
-- [x] Dashboard: spend, average savings and turnaround per period (US-010)
-- [x] Round-trip totals: outbound, return and stay
-- [x] What-If Simulator (US-011, stretch)
-- [x] Trains, buses and Compare all, with a recommended way to travel
-- [x] Any Indian city or town as a trip end, with its nearest airport, station and bus stand
-- [x] Cheaper routes through other cities, and official Indian Railways fares
-- [x] Dark editorial dashboard and an animated sign-in page
-- [x] Travel alerts for festival and holiday rushes, in the app and by email (daily job)
-- [x] Tour and trek packages: start points, keep or drop features, group discounts, booking requests and My bookings
-- [x] Weekend planner from a city or your location, with km, drive times, meals, sunrise and sunset
-- [x] Saved trip preferences that fill in the planner, and My Saved bookmarks
-- [x] Search across trips, travellers, packages and every Indian city or town
-- [x] Per-traveller preferences, round trip or one way, optional hotel, cheapest-day calendar, choose your own hotel, both ways of travel with prices
-- [x] Deployed on Vercel + Neon, CI with backend and frontend tests on every pull request
-
 ## ✦ Team
 
 | | Role |
